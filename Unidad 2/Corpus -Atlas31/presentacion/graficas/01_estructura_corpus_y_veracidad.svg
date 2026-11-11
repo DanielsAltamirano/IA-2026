@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 470" width="980" height="470" role="img" aria-label="Arquitectura del Corpus 3I/ATLAS: Equilibrio Temático y Formatos (N = 192)">
+<style>
+  .bg { fill: #0f172a; }
+  .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+  .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .subtitle { font: 400 13px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .label { font: 600 13px 'Segoe UI', system-ui, sans-serif; fill: #e2e8f0; }
+  .muted { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .val { font: 700 12px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .axis { stroke: #475569; stroke-width: 1; }
+  .grid { stroke: #334155; stroke-width: 1; stroke-dasharray: 3 3; }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="470" rx="12" />
+<text class="title" x="32" y="40">Arquitectura del Corpus 3I/ATLAS: Equilibrio Temático y Formatos (N = 192)</text>
+<text class="subtitle" x="32" y="62">6 ejes dialécticos con 16 noticias verificadas vs. 16 noticias falsas por eje (24 narrativas documentadas).</text>
+<rect class="card" x="32" y="84" width="510" height="334" rx="8" />
+<text class="label" x="48" y="112">Balance Dialéctico por Eje (16 Verdaderas | 16 Falsas)</text>
+<rect x="48" y="124" width="12" height="12" rx="2" fill="#22c55e" />
+<text class="muted" x="66" y="135">Verificadas / Verdaderas (n = 96)</text>
+<rect x="275" y="124" width="12" height="12" rx="2" fill="#ef4444" />
+<text class="muted" x="293" y="135">Falsas / Desinformación (n = 96)</text>
+<text class="muted" x="48" y="156">1. Cometa natural vs. nave alienígena</text>
+<rect x="48" y="162" width="228" height="18" fill="#22c55e" rx="2" />
+<rect x="278" y="162" width="228" height="18" fill="#ef4444" rx="2" />
+<text class="val" x="162" y="175" text-anchor="middle">16</text>
+<text class="val" x="392" y="175" text-anchor="middle">16</text>
+<text class="muted" x="48" y="198">2. Órbita segura (1.8 UA) vs. impacto/apagón</text>
+<rect x="48" y="204" width="228" height="18" fill="#22c55e" rx="2" />
+<rect x="278" y="204" width="228" height="18" fill="#ef4444" rx="2" />
+<text class="val" x="162" y="217" text-anchor="middle">16</text>
+<text class="val" x="392" y="217" text-anchor="middle">16</text>
+<text class="muted" x="48" y="240">3. Multi-sonda abierta vs. censura/montaje IA</text>
+<rect x="48" y="246" width="228" height="18" fill="#22c55e" rx="2" />
+<rect x="278" y="246" width="228" height="18" fill="#ef4444" rx="2" />
+<text class="val" x="162" y="259" text-anchor="middle">16</text>
+<text class="val" x="392" y="259" text-anchor="middle">16</text>
+<text class="muted" x="48" y="282">4. Escaneo SETI nulo vs. deepfakes de científicos</text>
+<rect x="48" y="288" width="228" height="18" fill="#22c55e" rx="2" />
+<rect x="278" y="288" width="228" height="18" fill="#ef4444" rx="2" />
+<text class="val" x="162" y="301" text-anchor="middle">16</text>
+<text class="val" x="392" y="301" text-anchor="middle">16</text>
+<text class="muted" x="48" y="324">5. Descubrimiento Chile (3I) vs. mito &#x27;31/ATLAS&#x27;</text>
+<rect x="48" y="330" width="228" height="18" fill="#22c55e" rx="2" />
+<rect x="278" y="330" width="228" height="18" fill="#ef4444" rx="2" />
+<text class="val" x="162" y="343" text-anchor="middle">16</text>
+<text class="val" x="392" y="343" text-anchor="middle">16</text>
+<text class="muted" x="48" y="366">6. Fact-checking contextual vs. bulo sobrio/viral</text>
+<rect x="48" y="372" width="228" height="18" fill="#22c55e" rx="2" />
+<rect x="278" y="372" width="228" height="18" fill="#ef4444" rx="2" />
+<text class="val" x="162" y="385" text-anchor="middle">16</text>
+<text class="val" x="392" y="385" text-anchor="middle">16</text>
+<rect class="card" x="562" y="84" width="386" height="334" rx="8" />
+<text class="label" x="578" y="112">Distribución por Formato Discursivo</text>
+<text class="muted" style="font-size:11px" x="578" y="147">Nota científica / observatorio</text>
+<rect x="765" y="136" width="140.0" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="913.0" y="147">32</text>
+<text class="muted" style="font-size:11px" x="578" y="174">Video viral (TikTok / YouTube)</text>
+<rect x="765" y="163" width="126.9" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="899.9" y="174">29</text>
+<text class="muted" style="font-size:11px" x="578" y="201">Post viral (X / Facebook / IG)</text>
+<rect x="765" y="190" width="122.5" height="14" rx="2" fill="#f97316" />
+<text class="val" style="font-size:11px" x="895.5" y="201">28</text>
+<text class="muted" style="font-size:11px" x="578" y="228">Verificación (Fact-check)</text>
+<rect x="765" y="217" width="118.1" height="14" rx="2" fill="#10b981" />
+<text class="val" style="font-size:11px" x="891.1" y="228">27</text>
+<text class="muted" style="font-size:11px" x="578" y="255">Portal / artículo clickbait</text>
+<rect x="765" y="244" width="100.6" height="14" rx="2" fill="#f59e0b" />
+<text class="val" style="font-size:11px" x="873.6" y="255">23</text>
+<text class="muted" style="font-size:11px" x="578" y="282">Hilo de divulgación</text>
+<rect x="765" y="271" width="61.2" height="14" rx="2" fill="#0ea5e9" />
+<text class="val" style="font-size:11px" x="834.2" y="282">14</text>
+<text class="muted" style="font-size:11px" x="578" y="309">Recurso docente / método</text>
+<rect x="765" y="298" width="61.2" height="14" rx="2" fill="#14b8a6" />
+<text class="val" style="font-size:11px" x="834.2" y="309">14</text>
+<text class="muted" style="font-size:11px" x="578" y="336">Comunicado NASA / ESA / MPC</text>
+<rect x="765" y="325" width="39.4" height="14" rx="2" fill="#38bdf8" />
+<text class="val" style="font-size:11px" x="812.4" y="336">9</text>
+<text class="muted" style="font-size:11px" x="578" y="363">Blog pseudotécnico / esotérico</text>
+<rect x="765" y="352" width="39.4" height="14" rx="2" fill="#eab308" />
+<text class="val" style="font-size:11px" x="812.4" y="363">9</text>
+<text class="muted" style="font-size:11px" x="578" y="390">Cadena WhatsApp / Telegram</text>
+<rect x="765" y="379" width="30.6" height="14" rx="2" fill="#ec4899" />
+<text class="val" style="font-size:11px" x="803.6" y="390">7</text>
+<text class="muted" x="32" y="446">Fuente: noticias_3i_atlas.csv (N=192 textos únicos; 100% diferenciados sin plantillas repetidas).</text>
+</svg>

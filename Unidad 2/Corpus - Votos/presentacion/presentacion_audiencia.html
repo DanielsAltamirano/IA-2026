@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corpus - Votos | ¿Quién debe votar?</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button.tab-btn, button.ctrl-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.15s ease;
+    }
+    button.tab-btn:hover, button.ctrl-btn:hover {
+      border-color: var(--accent);
+      background: #243247;
+    }
+    button.tab-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .slide {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 0.2s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+    .slide-header h1, .slide-header h2 {
+      margin: 0;
+      font-size: 1.65rem;
+      line-height: 1.25;
+    }
+    .slide-num {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin: 16px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .kpi-val { font-size: 1.9rem; font-weight: 800; margin: 4px 0; }
+    .kpi .kpi-sub { font-size: 0.85rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .card h3 { margin-top: 0; margin-bottom: 10px; font-size: 1.1rem; }
+    .card.green { border-left: 4px solid var(--green); }
+    .card.red { border-left: 4px solid var(--red); }
+    .card.amber { border-left: 4px solid var(--amber); }
+    .card.blue { border-left: 4px solid var(--accent); }
+    .card.purple { border-left: 4px solid var(--purple); }
+    .svg-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .svg-box img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+    .quote {
+      background: rgba(15, 23, 42, 0.75);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      margin: 8px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+    }
+    .quote small { color: var(--muted); display: block; margin-top: 2px; }
+    .slide-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .speaker-notes {
+      margin-top: 16px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      display: none;
+    }
+    .speaker-notes.visible { display: block; }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .sub-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .sub-btn.active { background: #243247; color: var(--text); border-color: var(--accent); }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    input[type="search"], select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    input[type="search"] { min-width: 260px; flex: 1; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--surface);
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      position: sticky;
+      top: 58px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .p-a_favor_restriccion { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .p-en_contra_restriccion { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .p-queja { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .p-explica_regla { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .p-neutro_pregunta { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .kwic-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .kwic-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      align-items: center;
+    }
+    .kwic-left { text-align: right; color: var(--muted); }
+    .kwic-pivot {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .kwic-right { text-align: left; }
+    ul { margin: 8px 0; padding-left: 20px; }
+    li { margin: 5px 0; }
+    code {
+      background: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--accent);
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>📊 Corpus — Votos: "¿Quién debe votar?"</span>
+      <span class="badge">Unidad 2 · IA 2026</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchView('slides', this)">📽️ Diapositivas (Exposición)</button>
+      <button class="tab-btn" onclick="switchView('explorer', this)">🔎 Explorador del Corpus (44 Plantillas)</button>
+      <button class="tab-btn" onclick="switchView('kwic', this)">🧩 Concordancias KWIC &amp; Auditoría</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- VISTA 1: DIAPOSITIVAS -->
+    <section id="view-slides" class="view active">
+      <!-- Slide 1 -->
+      <article class="slide active" data-slide="1">
+        <div class="slide-header">
+          <h1>1. ¿Quién debe votar? Análisis de Corpus sobre Participación y Restricción</h1>
+          <span class="slide-num">Diapositiva 1 / 6</span>
+        </div>
+        <p style="font-size: 1.05rem; color: #cbd5e1;">
+          Estudio lingüístico, estadístico y de aprendizaje automático sobre <code>comentarios_no_todos_pueden_votar.csv</code> para fundamentar con evidencia empírica si el voto en una encuesta estudiantil debe ser <strong>restringido</strong> o <strong>abierto a todos</strong>.
+        </p>
+        <div class="grid-4">
+          <div class="kpi">
+            <div class="kpi-label">Comentarios Analizados</div>
+            <div class="kpi-val" style="color: var(--accent);">1,500</div>
+            <div class="kpi-sub">1,500 usuarios únicos · 0 nulos</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Unidades Argumentativas</div>
+            <div class="kpi-val" style="color: var(--purple);">44</div>
+            <div class="kpi-sub">344 textos exactos · 157 palabras limpias</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Bloqueados en Urna</div>
+            <div class="kpi-val" style="color: var(--amber);">53.6%</div>
+            <div class="kpi-sub">804 usuarios con <code>sin_permiso</code></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Ganador Voto Efectivo</div>
+            <div class="kpi-val" style="color: var(--green);">55.4%</div>
+            <div class="kpi-sub">243 a restringir vs. 196 abrir (n=439)</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card blue">
+            <h3>Objetivo del Corpus</h3>
+            <ul>
+              <li>Limpiar ruido superficial (<code>pls</code>, <code>#voto</code>, <code>#encuesta</code>, <code>??</code>) conservando negaciones críticas (<code>no</code>, <code>sin</code>, <code>todos</code>).</li>
+              <li>Deduplicar repeticiones en <strong>44 plantillas canónicas</strong> y clasificarlas en <strong>7 ejes argumentativos</strong>.</li>
+              <li>Auditar la regla de elegibilidad y entrenar modelos de Unidad 2 (Árbol de Decisión vs. MLP).</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>Pregunta Central para la Audiencia</h3>
+            <p>Si en la votación formal ganó <strong>mantener la restricción (55.4%)</strong>, pero en los comentarios el sentimiento <strong>negativo casi triplica al positivo (45.9% vs. 17.4%)</strong>… <em>¿el resultado refleja consenso o sesgo de exclusión?</em></p>
+          </div>
+        </div>
+        <div class="speaker-notes">
+          <strong>Guion del orador (1.5 min):</strong> Presenta el contexto: una comunidad universitaria debate por qué no todos pueden votar en una encuesta. Antes de mostrar la respuesta, pregunta a la clase si creen que la mayoría quiere restringir o abrir el voto. Luego presenta las 4 tarjetas KPI.
+        </div>
+      </article>
+
+      <!-- Slide 2 -->
+      <article class="slide" data-slide="2">
+        <div class="slide-header">
+          <h2>2. La Paradoja Central: Discurso Comunitario vs. Resultado en Urna</h2>
+          <span class="slide-num">Diapositiva 2 / 6</span>
+        </div>
+        <div class="svg-box">
+          <img src="graficas/01_paradoja_discurso_vs_urna.svg" alt="Paradoja Discurso vs Urna" />
+        </div>
+        <div class="grid-2">
+          <div class="card red">
+            <h3>Efecto del Sesgo de Selección</h3>
+            <ul>
+              <li><strong>100% de las quejas (417/417)</strong> provienen de cuentas con <code>puede_votar = 0</code>.</li>
+              <li><strong>39.3% de quienes están en contra (107/272)</strong> también fueron bloqueados.</li>
+              <li><strong>87.4% de quienes están a favor (228/261)</strong> sí pudo votar en la urna.</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <h3>Contrapeso Empírico de Seguridad</h3>
+            <ul>
+              <li>Los <strong>804 usuarios bloqueados</strong> tienen <code>0%</code> de verificación y una mediana de apenas <strong>10 días</strong> de antigüedad.</li>
+              <li>Sin ningún filtro, este segmento representaría el <strong>53.6% del padrón total</strong>, lo que da sustento al temor frente a bots o cuentas desechables.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="speaker-notes">
+          <strong>Guion del orador (2.5 min):</strong> Señala las tres barras de la gráfica: arriba el discurso total (45.9% negativo vs. 17.4% positivo); en medio los 804 bloqueados en amarillo; abajo cómo en los 439 votos efectivos se invierte el resultado y gana "restringir" (55.4%). Enfatiza que ambos bandos tienen parte de razón en los datos.
+        </div>
+      </article>
+
+      <!-- Slide 3 -->
+      <article class="slide" data-slide="3">
+        <div class="slide-header">
+          <h2>3. Reglas Implícitas, Ejes Temáticos y Auditoría de Anomalías</h2>
+          <span class="slide-num">Diapositiva 3 / 6</span>
+        </div>
+        <div class="sub-tabs">
+          <button class="sub-btn active" onclick="showSlide3Chart('embudo', this)">Embudo de Elegibilidad</button>
+          <button class="sub-btn" onclick="showSlide3Chart('antiguedad', this)">Distribución de Antigüedad</button>
+          <button class="sub-btn" onclick="showSlide3Chart('ejes', this)">7 Ejes Argumentativos</button>
+        </div>
+        <div class="svg-box" id="s3-embudo"><img src="graficas/03_embudo_elegibilidad.svg" alt="Embudo de elegibilidad" /></div>
+        <div class="svg-box" id="s3-antiguedad" style="display:none;"><img src="graficas/05_antiguedad_y_elegibilidad.svg" alt="Antigüedad" /></div>
+        <div class="svg-box" id="s3-ejes" style="display:none;"><img src="graficas/02_ejes_argumentativos_por_permiso.svg" alt="Ejes argumentativos" /></div>
+        <div class="grid-3">
+          <div class="card blue">
+            <h3>Regla Real Observada</h3>
+            <p style="margin:0; font-size:0.92rem;">El <strong>100% de cuentas verificadas (560)</strong> puede votar incluso con 1 día. Las no verificadas solo votan si son veteranas (135 con &ge;131 días).</p>
+          </div>
+          <div class="card amber">
+            <h3>6 Anomalías de Regla</h3>
+            <p style="margin:0; font-size:0.92rem;"><strong>5 cuentas con 31–32 días</strong> siguen bloqueadas pese al límite citado de 30 días, y <strong>1 cuenta de 1 día sin verificar</strong> (<code>@user_0183</code>) sí pudo votar.</p>
+          </div>
+          <div class="card purple">
+            <h3>33 Contradicciones de Texto</h3>
+            <p style="margin:0; font-size:0.92rem;">33 usuarios con <code>puede_votar=1</code> afirman estar bloqueados o ver el botón gris (<code>P32</code> y <code>P43</code>), reflejando fallos de UI o ruido sintético.</p>
+          </div>
+        </div>
+        <div class="speaker-notes">
+          <strong>Guion del orador (2.5 min):</strong> Cambia entre las pestañas del gráfico para mostrar primero el embudo (de 1,500 a 439 votos efectivos) y luego la distribución de antigüedad (429 bloqueados en 1-10d). Destaca las 5 anomalías de 31-32 días y el outlier @user_0183 como hallazgo de auditoría de datos.
+        </div>
+      </article>
+
+      <!-- Slide 4 -->
+      <article class="slide" data-slide="4">
+        <div class="slide-header">
+          <h2>4. Debate Fundamentado con el Corpus: Tesis A vs. Tesis B</h2>
+          <span class="slide-num">Diapositiva 4 / 6</span>
+        </div>
+        <div class="grid-2">
+          <div class="card green">
+            <h3>Postura A: Restringir el Voto (261 a favor + 344 reglas)</h3>
+            <p style="font-size:0.9rem; color:var(--muted);">Términos TF-IDF clave: <code>voto</code>, <code>bots</code>, <code>protege</code>, <code>resultado</code>, <code>verificadas</code></p>
+            <div class="quote">“sin filtro de voto gana quien tenga más bots” <small>P11 · 40 menciones · Eje: seguridad_antibots</small></div>
+            <div class="quote">“mejor pocos votos reales que mil votos falsos” <small>P23 · 33 menciones · Eje: seguridad_antibots</small></div>
+            <div class="quote">“la restricción de voto protege el resultado” <small>P19 · 35 menciones · Eje: integridad_y_reglas</small></div>
+            <div class="quote">“apoyo que solo voten cuentas verificadas” <small>P35 · 28 menciones · Eje: verificacion_identidad</small></div>
+          </div>
+          <div class="card red">
+            <h3>Postura B: Abrir el Voto a Todos (272 en contra + 417 quejas)</h3>
+            <p style="font-size:0.9rem; color:var(--muted);">Términos TF-IDF clave: <code>todos</code>, <code>quitar</code>, <code>deberían</code>, <code>no</code>, <code>permiso</code></p>
+            <div class="quote">“todos los alumnos deberían poder votar” <small>P03 · 46 menciones · Eje: legitimidad_democratica</small></div>
+            <div class="quote">“la regla de no todos pueden votar discrimina” <small>P14 · 38 menciones · Eje: legitimidad_democratica</small></div>
+            <div class="quote">“yo pago inscripción y no puedo votar absurdo” <small>P32 · 30 menciones · Eje: pertenencia_estudiantil</small></div>
+            <div class="quote">“si no todos pueden votar la encuesta no es válida” <small>P09 · 41 menciones · Eje: legitimidad_democratica</small></div>
+          </div>
+        </div>
+        <div class="svg-box">
+          <img src="graficas/04_tfidf_terminos_postura.svg" alt="TF-IDF por postura" />
+        </div>
+        <div class="speaker-notes">
+          <strong>Guion del orador (3 min):</strong> Lee dos citas textuales por bando mostrando su ID de plantilla y frecuencia exacta. Explica por qué en la limpieza conservamos palabras como "no" y "todos": sin ellas, el modelo TF-IDF no distingue "no todos deben votar" de "todos deberían votar".
+        </div>
+      </article>
+
+      <!-- Slide 5 -->
+      <article class="slide" data-slide="5">
+        <div class="slide-header">
+          <h2>5. Modelos IA de Unidad 2: Árbol de Decisión, MLP y Fuga de Datos</h2>
+          <span class="slide-num">Diapositiva 5 / 6</span>
+        </div>
+        <div class="svg-box">
+          <img src="graficas/06_modelos_leakage_vs_groupkfold.svg" alt="StratifiedKFold vs GroupKFold" />
+        </div>
+        <div class="grid-2">
+          <div class="card purple">
+            <h3>Lección de Metodología: Fuga por Plantillas</h3>
+            <ul>
+              <li><strong>StratifiedKFold (aleatorio):</strong> Árbol y MLP logran <strong>100.0%</strong> porque memorizan las 44 plantillas repetidas.</li>
+              <li><strong>GroupKFold (por <code>plantilla_id</code>):</strong> Al evaluar frases no vistas, caen a <strong>25.2% (Árbol)</strong> y <strong>30.5% (MLP)</strong> por la baja diversidad léxica (157 palabras).</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>Árbol de Reglas de Elegibilidad (Acc = 99.93%)</h3>
+            <pre style="margin:0; font-size:0.8rem; color:#e2e8f0; overflow-x:auto;">|--- dias_cuenta <= 42.0
+|   |--- cuenta_verificada <= 0.5 -> Bloqueado (0)
+|   |--- cuenta_verificada >  0.5 -> Habilitado (1)
+|--- dias_cuenta >  42.0          -> Habilitado (1)</pre>
+            <p style="margin:8px 0 0; font-size:0.85rem; color:var(--muted);">El árbol descubre automáticamente que el corte real en datos está encima de 32 días, no en 30.</p>
+          </div>
+        </div>
+        <div class="speaker-notes">
+          <strong>Guion del orador (2.5 min):</strong> Conecta con el resto de la Unidad 2 (actividad de árboles vs. MLP y concepto de Data Leakage visto en Dino Crash). Explica que un 100% de accuracy sin agrupar por plantilla es engañoso, y que el Árbol de Decisión sobre metadatos audita la política real del sistema con 99.93% de precisión.
+        </div>
+      </article>
+
+      <!-- Slide 6 -->
+      <article class="slide" data-slide="6">
+        <div class="slide-header">
+          <h2>6. Síntesis Basada en Datos: ¿Quién debe votar según la evidencia?</h2>
+          <span class="slide-num">Diapositiva 6 / 6</span>
+        </div>
+        <div class="grid-3">
+          <div class="card red">
+            <h3>❌ Lo que NO respaldan los datos</h3>
+            <ul>
+              <li><strong>Voto totalmente anónimo sin control:</strong> El 53.6% proviene de cuentas nuevas no verificadas (mediana 10d), vulnerable a bots.</li>
+              <li><strong>Bloqueo ciego por 30 días:</strong> Excluye a alumnos reales de nuevo ingreso (101 menciones) y presenta fallos de frontera (31–32d).</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <h3>✅ Criterio Híbrido Propuesto</h3>
+            <ul>
+              <li><strong>Validación de identidad, no de antigüedad:</strong> Permitir votar desde el día 1 a cualquier alumno con <strong>correo institucional verificado</strong>.</li>
+              <li>Los datos ya confirman que <code>cuenta_verificada = 1</code> habilita al 100% (560/560) sin fricción.</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>🛠️ Correcciones Operativas</h3>
+            <ul>
+              <li>Resolver las <strong>206 dudas</strong> (<code>neutro_pregunta</code>) mostrando requisitos visibles en la UI en vez de un botón gris o error <code>403</code>.</li>
+              <li>Corregir anomalías de registro (<code>@user_0183</code> y cuentas de 31–32 días) antes del cierre oficial.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card blue" style="margin-top: 14px;">
+          <h3>Conclusión Final para la Audiencia</h3>
+          <p style="margin:0; font-size:1rem;">
+            <strong>No deben votar cuentas anónimas sin validar</strong> (por seguridad estadística), pero <strong>sí deben votar todos los alumnos verificables sin importar su antigüedad</strong>. La solución no es elegir entre legitimidad o seguridad: la verificación institucional resuelve ambas.
+          </p>
+        </div>
+        <div class="speaker-notes">
+          <strong>Guion del orador (1.5 min):</strong> Resume la conclusión en una frase clara: el problema del dataset no es que haya demasiados votantes o demasiada seguridad, sino usar la antigüedad (30 días) como sustituto imperfecto de la verificación estudiantil. Abre ronda de preguntas usando las pestañas de Explorador y KWIC si alguien pide datos específicos.
+        </div>
+      </article>
+
+      <div class="slide-controls">
+        <div style="display:flex; gap:8px;">
+          <button class="ctrl-btn" onclick="prevSlide()">← Anterior</button>
+          <button class="ctrl-btn" onclick="nextSlide()">Siguiente →</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="ctrl-btn" onclick="toggleNotes()">📝 Mostrar/Ocultar Guion del Orador (Tecla N)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: EXPLORADOR DEL CORPUS -->
+    <section id="view-explorer" class="view">
+      <div class="card" style="margin-bottom: 16px;">
+        <h2 style="margin: 0 0 6px;">Explorador Interactivo de las 44 Plantillas Canónicas</h2>
+        <p style="margin: 0; color: var(--muted);">Filtra por categoría, eje argumentativo o busca palabras clave en vivo para respaldar cualquier pregunta de la audiencia.</p>
+      </div>
+      <div class="filters">
+        <input type="search" id="search-input" placeholder="Buscar texto (ej. bots, inscripción, 30 días, error)..." oninput="renderTemplates()" />
+        <select id="filter-cat" onchange="renderTemplates()">
+          <option value="todas">Todas las categorías (5)</option>
+          <option value="a_favor_restriccion">a_favor_restriccion (261)</option>
+          <option value="en_contra_restriccion">en_contra_restriccion (272)</option>
+          <option value="queja">queja (417)</option>
+          <option value="explica_regla">explica_regla (344)</option>
+          <option value="neutro_pregunta">neutro_pregunta (206)</option>
+        </select>
+        <select id="filter-eje" onchange="renderTemplates()">
+          <option value="todos">Todos los ejes (7)</option>
+          <option value="seguridad_antibots">seguridad_antibots</option>
+          <option value="integridad_y_reglas">integridad_y_reglas</option>
+          <option value="verificacion_identidad">verificacion_identidad</option>
+          <option value="antiguedad_minima">antiguedad_minima</option>
+          <option value="legitimidad_democratica">legitimidad_democratica</option>
+          <option value="pertenencia_estudiantil">pertenencia_estudiantil</option>
+          <option value="friccion_y_opacidad">friccion_y_opacidad</option>
+        </select>
+      </div>
+      <div id="explorer-summary" style="margin-bottom:10px; color:var(--muted); font-size:0.9rem;"></div>
+      <div style="overflow-x:auto; border:1px solid var(--border); border-radius:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Plantilla Base</th>
+              <th>Categoría</th>
+              <th>Eje Argumentativo</th>
+              <th>Frec.</th>
+              <th>Habilitado / Bloq.</th>
+              <th>Votos (Restr / Abrir / Abst / SinPerm)</th>
+            </tr>
+          </thead>
+          <tbody id="templates-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA 3: KWIC & AUDITORÍA -->
+    <section id="view-kwic" class="view">
+      <div class="card" style="margin-bottom: 18px;">
+        <h2 style="margin: 0 0 6px;">Concordancias en Contexto (KWIC)</h2>
+        <p style="margin: 0; color: var(--muted);">Selecciona una palabra pivote para observar cómo cambia su uso entre posturas a favor, en contra o neutras.</p>
+        <div class="kwic-pills" id="kwic-pills"></div>
+        <div id="kwic-results" style="border-top: 1px solid var(--border); margin-top: 10px;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card amber">
+          <h3>Anomalías de Regla de Elegibilidad (6 casos)</h3>
+          <div id="anomalias-list"></div>
+        </div>
+        <div class="card purple">
+          <h3>Contradicciones Texto vs. Permiso (muestra de 33 casos)</h3>
+          <div id="contradicciones-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CORPUS_DATA = {"plantillas": [{"plantilla_id": "P01", "plantilla_base": "quiero votar y la plataforma me bloquea", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 46, "porcentaje_corpus": 3.07, "puede_votar_1": 0, "puede_votar_0": 46, "verificada_1": 0, "mediana_dias_cuenta": 12.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 46}, {"plantilla_id": "P02", "plantilla_base": "soy alumno y aun asi no puedo emitir voto", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "pertenencia_estudiantil", "frecuencia": 46, "porcentaje_corpus": 3.07, "puede_votar_1": 0, "puede_votar_0": 46, "verificada_1": 0, "mediana_dias_cuenta": 9.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 46}, {"plantilla_id": "P03", "plantilla_base": "todos los alumnos deberían poder votar", "categoria": "en_contra_restriccion", "sentimiento": "negativo", "postura_debate": "abrir_voto", "eje_argumentativo": "legitimidad_democratica", "frecuencia": 46, "porcentaje_corpus": 3.07, "puede_votar_1": 30, "puede_votar_0": 16, "verificada_1": 28, "mediana_dias_cuenta": 337.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 24, "voto_abstencion": 6, "voto_sin_permiso": 16}, {"plantilla_id": "P04", "plantilla_base": "me sale error 403 al intentar votar", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 45, "porcentaje_corpus": 3.0, "puede_votar_1": 0, "puede_votar_0": 45, "verificada_1": 0, "mediana_dias_cuenta": 10.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 45}, {"plantilla_id": "P05", "plantilla_base": "aparece el mensaje: no tienes permiso para votar", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 44, "porcentaje_corpus": 2.93, "puede_votar_1": 0, "puede_votar_0": 44, "verificada_1": 0, "mediana_dias_cuenta": 10.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 44}, {"plantilla_id": "P06", "plantilla_base": "si eres sospechoso de bot no te dejan votar", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "seguridad_antibots", "frecuencia": 44, "porcentaje_corpus": 2.93, "puede_votar_1": 23, "puede_votar_0": 21, "verificada_1": 18, "mediana_dias_cuenta": 237.0, "voto_a_favor_de_restringir": 9, "voto_abrir_voto_a_todos": 4, "voto_abstencion": 10, "voto_sin_permiso": 21}, {"plantilla_id": "P07", "plantilla_base": "llevo poco tiempo registrado y no me deja votar", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "antiguedad_minima", "frecuencia": 42, "porcentaje_corpus": 2.8, "puede_votar_1": 0, "puede_votar_0": 42, "verificada_1": 0, "mediana_dias_cuenta": 10.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 42}, {"plantilla_id": "P08", "plantilla_base": "para votar necesitas más de 30 días de antigüedad", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "antiguedad_minima", "frecuencia": 42, "porcentaje_corpus": 2.8, "puede_votar_1": 21, "puede_votar_0": 21, "verificada_1": 19, "mediana_dias_cuenta": 191.5, "voto_a_favor_de_restringir": 4, "voto_abrir_voto_a_todos": 8, "voto_abstencion": 9, "voto_sin_permiso": 21}, {"plantilla_id": "P09", "plantilla_base": "si no todos pueden votar la encuesta no es válida", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "legitimidad_democratica", "frecuencia": 41, "porcentaje_corpus": 2.73, "puede_votar_1": 0, "puede_votar_0": 41, "verificada_1": 0, "mediana_dias_cuenta": 12.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 41}, {"plantilla_id": "P10", "plantilla_base": "dice que mi cuenta no tiene permiso para votar", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 40, "porcentaje_corpus": 2.67, "puede_votar_1": 0, "puede_votar_0": 40, "verificada_1": 0, "mediana_dias_cuenta": 8.5, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 40}, {"plantilla_id": "P11", "plantilla_base": "sin filtro de voto gana quien tenga más bots", "categoria": "a_favor_restriccion", "sentimiento": "positivo", "postura_debate": "restringir_voto", "eje_argumentativo": "seguridad_antibots", "frecuencia": 40, "porcentaje_corpus": 2.67, "puede_votar_1": 36, "puede_votar_0": 4, "verificada_1": 29, "mediana_dias_cuenta": 778.5, "voto_a_favor_de_restringir": 27, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 9, "voto_sin_permiso": 4}, {"plantilla_id": "P12", "plantilla_base": "excluir gente del voto es antidemocrático", "categoria": "en_contra_restriccion", "sentimiento": "negativo", "postura_debate": "abrir_voto", "eje_argumentativo": "legitimidad_democratica", "frecuencia": 39, "porcentaje_corpus": 2.6, "puede_votar_1": 21, "puede_votar_0": 18, "verificada_1": 17, "mediana_dias_cuenta": 250.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 17, "voto_abstencion": 4, "voto_sin_permiso": 18}, {"plantilla_id": "P13", "plantilla_base": "intenté votar tres veces y me rechaza", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 38, "porcentaje_corpus": 2.53, "puede_votar_1": 0, "puede_votar_0": 38, "verificada_1": 0, "mediana_dias_cuenta": 10.5, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 38}, {"plantilla_id": "P14", "plantilla_base": "la regla de no todos pueden votar discrimina", "categoria": "en_contra_restriccion", "sentimiento": "negativo", "postura_debate": "abrir_voto", "eje_argumentativo": "legitimidad_democratica", "frecuencia": 38, "porcentaje_corpus": 2.53, "puede_votar_1": 30, "puede_votar_0": 8, "verificada_1": 24, "mediana_dias_cuenta": 727.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 25, "voto_abstencion": 5, "voto_sin_permiso": 8}, {"plantilla_id": "P15", "plantilla_base": "no es justo que no todos puedan votar", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "legitimidad_democratica", "frecuencia": 38, "porcentaje_corpus": 2.53, "puede_votar_1": 0, "puede_votar_0": 38, "verificada_1": 0, "mediana_dias_cuenta": 11.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 38}, {"plantilla_id": "P16", "plantilla_base": "solo alumnos activos del semestre pueden votar", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "verificacion_identidad", "frecuencia": 38, "porcentaje_corpus": 2.53, "puede_votar_1": 22, "puede_votar_0": 16, "verificada_1": 15, "mediana_dias_cuenta": 653.0, "voto_a_favor_de_restringir": 5, "voto_abrir_voto_a_todos": 4, "voto_abstencion": 13, "voto_sin_permiso": 16}, {"plantilla_id": "P17", "plantilla_base": "por qué no todos pueden votar en esta encuesta", "categoria": "queja", "sentimiento": "negativo", "postura_debate": "afectado_critico", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 37, "porcentaje_corpus": 2.47, "puede_votar_1": 0, "puede_votar_0": 37, "verificada_1": 0, "mediana_dias_cuenta": 9.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 0, "voto_sin_permiso": 37}, {"plantilla_id": "P18", "plantilla_base": "abrir el voto a todos haría más legítima la encuesta", "categoria": "en_contra_restriccion", "sentimiento": "negativo", "postura_debate": "abrir_voto", "eje_argumentativo": "legitimidad_democratica", "frecuencia": 36, "porcentaje_corpus": 2.4, "puede_votar_1": 26, "puede_votar_0": 10, "verificada_1": 21, "mediana_dias_cuenta": 637.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 20, "voto_abstencion": 6, "voto_sin_permiso": 10}, {"plantilla_id": "P19", "plantilla_base": "la restricción de voto protege el resultado", "categoria": "a_favor_restriccion", "sentimiento": "positivo", "postura_debate": "restringir_voto", "eje_argumentativo": "integridad_y_reglas", "frecuencia": 35, "porcentaje_corpus": 2.33, "puede_votar_1": 31, "puede_votar_0": 4, "verificada_1": 24, "mediana_dias_cuenta": 742.0, "voto_a_favor_de_restringir": 23, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 8, "voto_sin_permiso": 4}, {"plantilla_id": "P20", "plantilla_base": "moderación bloquea votos de cuentas recién creadas", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "antiguedad_minima", "frecuencia": 35, "porcentaje_corpus": 2.33, "puede_votar_1": 22, "puede_votar_0": 13, "verificada_1": 16, "mediana_dias_cuenta": 496.0, "voto_a_favor_de_restringir": 4, "voto_abrir_voto_a_todos": 5, "voto_abstencion": 13, "voto_sin_permiso": 13}, {"plantilla_id": "P21", "plantilla_base": "limitar el voto es necesario en este foro", "categoria": "a_favor_restriccion", "sentimiento": "positivo", "postura_debate": "restringir_voto", "eje_argumentativo": "integridad_y_reglas", "frecuencia": 34, "porcentaje_corpus": 2.27, "puede_votar_1": 32, "puede_votar_0": 2, "verificada_1": 26, "mediana_dias_cuenta": 805.0, "voto_a_favor_de_restringir": 22, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 10, "voto_sin_permiso": 2}, {"plantilla_id": "P22", "plantilla_base": "está bien que no todos puedan votar así evitan bots", "categoria": "a_favor_restriccion", "sentimiento": "positivo", "postura_debate": "restringir_voto", "eje_argumentativo": "seguridad_antibots", "frecuencia": 33, "porcentaje_corpus": 2.2, "puede_votar_1": 22, "puede_votar_0": 11, "verificada_1": 17, "mediana_dias_cuenta": 570.0, "voto_a_favor_de_restringir": 16, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 6, "voto_sin_permiso": 11}, {"plantilla_id": "P23", "plantilla_base": "mejor pocos votos reales que mil votos falsos", "categoria": "a_favor_restriccion", "sentimiento": "positivo", "postura_debate": "restringir_voto", "eje_argumentativo": "seguridad_antibots", "frecuencia": 33, "porcentaje_corpus": 2.2, "puede_votar_1": 30, "puede_votar_0": 3, "verificada_1": 25, "mediana_dias_cuenta": 783.0, "voto_a_favor_de_restringir": 20, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 10, "voto_sin_permiso": 3}, {"plantilla_id": "P24", "plantilla_base": "quitar la restricción ya", "categoria": "en_contra_restriccion", "sentimiento": "negativo", "postura_debate": "abrir_voto", "eje_argumentativo": "legitimidad_democratica", "frecuencia": 33, "porcentaje_corpus": 2.2, "puede_votar_1": 18, "puede_votar_0": 15, "verificada_1": 14, "mediana_dias_cuenta": 416.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 13, "voto_abstencion": 5, "voto_sin_permiso": 15}, {"plantilla_id": "P25", "plantilla_base": "quién sí puede votar entonces", "categoria": "neutro_pregunta", "sentimiento": "neutro", "postura_debate": "consulta_operativa", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 33, "porcentaje_corpus": 2.2, "puede_votar_1": 18, "puede_votar_0": 15, "verificada_1": 9, "mediana_dias_cuenta": 286.0, "voto_a_favor_de_restringir": 8, "voto_abrir_voto_a_todos": 2, "voto_abstencion": 8, "voto_sin_permiso": 15}, {"plantilla_id": "P26", "plantilla_base": "solo cuentas verificadas pueden votar", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "verificacion_identidad", "frecuencia": 32, "porcentaje_corpus": 2.13, "puede_votar_1": 20, "puede_votar_0": 12, "verificada_1": 15, "mediana_dias_cuenta": 609.5, "voto_a_favor_de_restringir": 7, "voto_abrir_voto_a_todos": 5, "voto_abstencion": 8, "voto_sin_permiso": 12}, {"plantilla_id": "P27", "plantilla_base": "staff y alumnos verificados sí pueden votar", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "verificacion_identidad", "frecuencia": 32, "porcentaje_corpus": 2.13, "puede_votar_1": 17, "puede_votar_0": 15, "verificada_1": 15, "mediana_dias_cuenta": 322.5, "voto_a_favor_de_restringir": 7, "voto_abrir_voto_a_todos": 3, "voto_abstencion": 7, "voto_sin_permiso": 15}, {"plantilla_id": "P28", "plantilla_base": "concuerdo: no todos deben poder votar aquí", "categoria": "a_favor_restriccion", "sentimiento": "positivo", "postura_debate": "restringir_voto", "eje_argumentativo": "integridad_y_reglas", "frecuencia": 31, "porcentaje_corpus": 2.07, "puede_votar_1": 27, "puede_votar_0": 4, "verificada_1": 21, "mediana_dias_cuenta": 630.0, "voto_a_favor_de_restringir": 20, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 7, "voto_sin_permiso": 4}, {"plantilla_id": "P29", "plantilla_base": "hay que tener correo institucional para votar", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "verificacion_identidad", "frecuencia": 31, "porcentaje_corpus": 2.07, "puede_votar_1": 14, "puede_votar_0": 17, "verificada_1": 12, "mediana_dias_cuenta": 21.0, "voto_a_favor_de_restringir": 7, "voto_abrir_voto_a_todos": 3, "voto_abstencion": 4, "voto_sin_permiso": 17}, {"plantilla_id": "P30", "plantilla_base": "sin verificación de identidad no hay voto", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "verificacion_identidad", "frecuencia": 31, "porcentaje_corpus": 2.07, "puede_votar_1": 15, "puede_votar_0": 16, "verificada_1": 13, "mediana_dias_cuenta": 29.0, "voto_a_favor_de_restringir": 2, "voto_abrir_voto_a_todos": 2, "voto_abstencion": 11, "voto_sin_permiso": 16}, {"plantilla_id": "P31", "plantilla_base": "las cuentas nuevas no pueden votar por seguridad", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "antiguedad_minima", "frecuencia": 30, "porcentaje_corpus": 2.0, "puede_votar_1": 16, "puede_votar_0": 14, "verificada_1": 14, "mediana_dias_cuenta": 165.5, "voto_a_favor_de_restringir": 4, "voto_abrir_voto_a_todos": 6, "voto_abstencion": 6, "voto_sin_permiso": 14}, {"plantilla_id": "P32", "plantilla_base": "yo pago inscripción y no puedo votar absurdo", "categoria": "en_contra_restriccion", "sentimiento": "negativo", "postura_debate": "abrir_voto", "eje_argumentativo": "pertenencia_estudiantil", "frecuencia": 30, "porcentaje_corpus": 2.0, "puede_votar_1": 20, "puede_votar_0": 10, "verificada_1": 15, "mediana_dias_cuenta": 648.5, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 18, "voto_abstencion": 2, "voto_sin_permiso": 10}, {"plantilla_id": "P33", "plantilla_base": "alguien sabe por qué no todos pueden votar", "categoria": "neutro_pregunta", "sentimiento": "neutro", "postura_debate": "consulta_operativa", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 29, "porcentaje_corpus": 1.93, "puede_votar_1": 17, "puede_votar_0": 12, "verificada_1": 10, "mediana_dias_cuenta": 483.0, "voto_a_favor_de_restringir": 2, "voto_abrir_voto_a_todos": 3, "voto_abstencion": 12, "voto_sin_permiso": 12}, {"plantilla_id": "P34", "plantilla_base": "el reglamento dice: no todos pueden votar", "categoria": "explica_regla", "sentimiento": "neutro", "postura_debate": "informativo_regla", "eje_argumentativo": "integridad_y_reglas", "frecuencia": 29, "porcentaje_corpus": 1.93, "puede_votar_1": 16, "puede_votar_0": 13, "verificada_1": 13, "mediana_dias_cuenta": 229.0, "voto_a_favor_de_restringir": 2, "voto_abrir_voto_a_todos": 2, "voto_abstencion": 12, "voto_sin_permiso": 13}, {"plantilla_id": "P35", "plantilla_base": "apoyo que solo voten cuentas verificadas", "categoria": "a_favor_restriccion", "sentimiento": "positivo", "postura_debate": "restringir_voto", "eje_argumentativo": "verificacion_identidad", "frecuencia": 28, "porcentaje_corpus": 1.87, "puede_votar_1": 26, "puede_votar_0": 2, "verificada_1": 23, "mediana_dias_cuenta": 677.0, "voto_a_favor_de_restringir": 18, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 8, "voto_sin_permiso": 2}, {"plantilla_id": "P36", "plantilla_base": "qué requisitos hay para poder votar", "categoria": "neutro_pregunta", "sentimiento": "neutro", "postura_debate": "consulta_operativa", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 28, "porcentaje_corpus": 1.87, "puede_votar_1": 14, "puede_votar_0": 14, "verificada_1": 13, "mediana_dias_cuenta": 98.5, "voto_a_favor_de_restringir": 5, "voto_abrir_voto_a_todos": 2, "voto_abstencion": 7, "voto_sin_permiso": 14}, {"plantilla_id": "P37", "plantilla_base": "si dejan votar a cualquiera manipulan la encuesta", "categoria": "a_favor_restriccion", "sentimiento": "positivo", "postura_debate": "restringir_voto", "eje_argumentativo": "seguridad_antibots", "frecuencia": 27, "porcentaje_corpus": 1.8, "puede_votar_1": 24, "puede_votar_0": 3, "verificada_1": 18, "mediana_dias_cuenta": 823.0, "voto_a_favor_de_restringir": 19, "voto_abrir_voto_a_todos": 0, "voto_abstencion": 5, "voto_sin_permiso": 3}, {"plantilla_id": "P38", "plantilla_base": "puedo recuperar el permiso de voto", "categoria": "neutro_pregunta", "sentimiento": "neutro", "postura_debate": "consulta_operativa", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 26, "porcentaje_corpus": 1.73, "puede_votar_1": 17, "puede_votar_0": 9, "verificada_1": 11, "mediana_dias_cuenta": 646.0, "voto_a_favor_de_restringir": 4, "voto_abrir_voto_a_todos": 6, "voto_abstencion": 7, "voto_sin_permiso": 9}, {"plantilla_id": "P39", "plantilla_base": "esto silencia a los de nuevo ingreso", "categoria": "en_contra_restriccion", "sentimiento": "negativo", "postura_debate": "abrir_voto", "eje_argumentativo": "pertenencia_estudiantil", "frecuencia": 25, "porcentaje_corpus": 1.67, "puede_votar_1": 13, "puede_votar_0": 12, "verificada_1": 12, "mediana_dias_cuenta": 93.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 7, "voto_abstencion": 6, "voto_sin_permiso": 12}, {"plantilla_id": "P40", "plantilla_base": "si no todos pueden votar para qué preguntan", "categoria": "en_contra_restriccion", "sentimiento": "negativo", "postura_debate": "abrir_voto", "eje_argumentativo": "legitimidad_democratica", "frecuencia": 25, "porcentaje_corpus": 1.67, "puede_votar_1": 7, "puede_votar_0": 18, "verificada_1": 7, "mediana_dias_cuenta": 12.0, "voto_a_favor_de_restringir": 0, "voto_abrir_voto_a_todos": 5, "voto_abstencion": 2, "voto_sin_permiso": 18}, {"plantilla_id": "P41", "plantilla_base": "cuántos días de cuenta necesito para votar", "categoria": "neutro_pregunta", "sentimiento": "neutro", "postura_debate": "consulta_operativa", "eje_argumentativo": "antiguedad_minima", "frecuencia": 23, "porcentaje_corpus": 1.53, "puede_votar_1": 12, "puede_votar_0": 11, "verificada_1": 12, "mediana_dias_cuenta": 32.0, "voto_a_favor_de_restringir": 1, "voto_abrir_voto_a_todos": 3, "voto_abstencion": 8, "voto_sin_permiso": 11}, {"plantilla_id": "P42", "plantilla_base": "dónde veo si mi cuenta puede votar", "categoria": "neutro_pregunta", "sentimiento": "neutro", "postura_debate": "consulta_operativa", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 23, "porcentaje_corpus": 1.53, "puede_votar_1": 15, "puede_votar_0": 8, "verificada_1": 13, "mediana_dias_cuenta": 682.0, "voto_a_favor_de_restringir": 3, "voto_abrir_voto_a_todos": 6, "voto_abstencion": 6, "voto_sin_permiso": 8}, {"plantilla_id": "P43", "plantilla_base": "el botón de votar está gris qué significa", "categoria": "neutro_pregunta", "sentimiento": "neutro", "postura_debate": "consulta_operativa", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 23, "porcentaje_corpus": 1.53, "puede_votar_1": 13, "puede_votar_0": 10, "verificada_1": 11, "mediana_dias_cuenta": 198.0, "voto_a_favor_de_restringir": 1, "voto_abrir_voto_a_todos": 2, "voto_abstencion": 10, "voto_sin_permiso": 10}, {"plantilla_id": "P44", "plantilla_base": "hay una lista de quiénes sí votan", "categoria": "neutro_pregunta", "sentimiento": "neutro", "postura_debate": "consulta_operativa", "eje_argumentativo": "friccion_y_opacidad", "frecuencia": 21, "porcentaje_corpus": 1.4, "puede_votar_1": 11, "puede_votar_0": 10, "verificada_1": 10, "mediana_dias_cuenta": 26.0, "voto_a_favor_de_restringir": 3, "voto_abrir_voto_a_todos": 1, "voto_abstencion": 7, "voto_sin_permiso": 10}], "kwic": {"bots": [{"plantilla_id": "P11", "izquierda": "sin filtro de voto gana quien tenga más", "pivote": "bots", "derecha": "", "categoria": "a_favor_restriccion", "eje": "seguridad_antibots", "ejemplo_original": "sin filtro de voto gana quien tenga más bots #voto"}, {"plantilla_id": "P22", "izquierda": "está bien que no todos puedan votar así evitan", "pivote": "bots", "derecha": "", "categoria": "a_favor_restriccion", "eje": "seguridad_antibots", "ejemplo_original": "está bien que no todos puedan votar así evitan bots."}], "verificadas": [{"plantilla_id": "P35", "izquierda": "apoyo que solo voten cuentas", "pivote": "verificadas", "derecha": "", "categoria": "a_favor_restriccion", "eje": "verificacion_identidad", "ejemplo_original": "apoyo que solo voten cuentas verificadas."}, {"plantilla_id": "P26", "izquierda": "solo cuentas", "pivote": "verificadas", "derecha": "pueden votar", "categoria": "explica_regla", "eje": "verificacion_identidad", "ejemplo_original": "solo cuentas verificadas pueden votar pls"}], "todos": [{"plantilla_id": "P22", "izquierda": "está bien que no", "pivote": "todos", "derecha": "puedan votar así evitan bots", "categoria": "a_favor_restriccion", "eje": "seguridad_antibots", "ejemplo_original": "está bien que no todos puedan votar así evitan bots."}, {"plantilla_id": "P03", "izquierda": "", "pivote": "todos", "derecha": "los alumnos deberían poder votar", "categoria": "en_contra_restriccion", "eje": "legitimidad_democratica", "ejemplo_original": "todos los alumnos deberían poder votar"}, {"plantilla_id": "P18", "izquierda": "abrir el voto a", "pivote": "todos", "derecha": "haría más legítima la encuesta", "categoria": "en_contra_restriccion", "eje": "legitimidad_democratica", "ejemplo_original": "abrir el voto a todos haría más legítima la encuesta pls"}, {"plantilla_id": "P28", "izquierda": "concuerdo no", "pivote": "todos", "derecha": "deben poder votar aquí", "categoria": "a_favor_restriccion", "eje": "integridad_y_reglas", "ejemplo_original": "concuerdo: no todos deben poder votar aquí!"}, {"plantilla_id": "P15", "izquierda": "no es justo que no", "pivote": "todos", "derecha": "puedan votar", "categoria": "queja", "eje": "legitimidad_democratica", "ejemplo_original": "no es justo que no todos puedan votar"}], "permiso": [{"plantilla_id": "P05", "izquierda": "aparece el mensaje no tienes", "pivote": "permiso", "derecha": "para votar", "categoria": "queja", "eje": "friccion_y_opacidad", "ejemplo_original": "aparece el mensaje: no tienes permiso para votar."}, {"plantilla_id": "P38", "izquierda": "puedo recuperar el", "pivote": "permiso", "derecha": "de voto", "categoria": "neutro_pregunta", "eje": "friccion_y_opacidad", "ejemplo_original": "puedo recuperar el permiso de voto pls"}, {"plantilla_id": "P10", "izquierda": "dice que mi cuenta no tiene", "pivote": "permiso", "derecha": "para votar", "categoria": "queja", "eje": "friccion_y_opacidad", "ejemplo_original": "dice que mi cuenta no tiene permiso para votar #encuesta"}], "discrimina": [{"plantilla_id": "P14", "izquierda": "la regla de no todos pueden votar", "pivote": "discrimina", "derecha": "", "categoria": "en_contra_restriccion", "eje": "legitimidad_democratica", "ejemplo_original": "la regla de no todos pueden votar discrimina."}], "inscripción": [{"plantilla_id": "P32", "izquierda": "yo pago", "pivote": "inscripción", "derecha": "y no puedo votar absurdo", "categoria": "en_contra_restriccion", "eje": "pertenencia_estudiantil", "ejemplo_original": "yo pago inscripción y no puedo votar absurdo..."}], "antigüedad": [{"plantilla_id": "P08", "izquierda": "para votar necesitas más de 30 días de", "pivote": "antigüedad", "derecha": "", "categoria": "explica_regla", "eje": "antiguedad_minima", "ejemplo_original": "para votar necesitas más de 30 días de antigüedad #encuesta"}], "seguridad": [{"plantilla_id": "P31", "izquierda": "las cuentas nuevas no pueden votar por", "pivote": "seguridad", "derecha": "", "categoria": "explica_regla", "eje": "antiguedad_minima", "ejemplo_original": "las cuentas nuevas no pueden votar por seguridad."}], "legítima": [{"plantilla_id": "P18", "izquierda": "abrir el voto a todos haría más", "pivote": "legítima", "derecha": "la encuesta", "categoria": "en_contra_restriccion", "eje": "legitimidad_democratica", "ejemplo_original": "abrir el voto a todos haría más legítima la encuesta pls"}], "error": [{"plantilla_id": "P04", "izquierda": "me sale", "pivote": "error", "derecha": "403 al intentar votar", "categoria": "queja", "eje": "friccion_y_opacidad", "ejemplo_original": "me sale error 403 al intentar votar."}]}, "anomalias": [{"id": 183, "usuario": "@user_0183", "dias_cuenta": 1, "cuenta_verificada": 0, "puede_votar": 1, "anomalia_regla": "habilitado_con_pocos_dias_sin_verificar", "comentario_original": "excluir gente del voto es antidemocrático."}, {"id": 198, "usuario": "@user_0198", "dias_cuenta": 32, "cuenta_verificada": 0, "puede_votar": 0, "anomalia_regla": "bloqueado_con_mas_de_30_dias", "comentario_original": "cuántos días de cuenta necesito para votar!"}, {"id": 246, "usuario": "@user_0246", "dias_cuenta": 31, "cuenta_verificada": 0, "puede_votar": 0, "anomalia_regla": "bloqueado_con_mas_de_30_dias", "comentario_original": "abrir el voto a todos haría más legítima la encuesta pls"}, {"id": 446, "usuario": "@user_0446", "dias_cuenta": 32, "cuenta_verificada": 0, "puede_votar": 0, "anomalia_regla": "bloqueado_con_mas_de_30_dias", "comentario_original": "el reglamento dice: no todos pueden votar!"}, {"id": 489, "usuario": "@user_0489", "dias_cuenta": 31, "cuenta_verificada": 0, "puede_votar": 0, "anomalia_regla": "bloqueado_con_mas_de_30_dias", "comentario_original": "intenté votar tres veces y me rechaza"}, {"id": 759, "usuario": "@user_0759", "dias_cuenta": 32, "cuenta_verificada": 0, "puede_votar": 0, "anomalia_regla": "bloqueado_con_mas_de_30_dias", "comentario_original": "yo pago inscripción y no puedo votar absurdo"}], "contradicciones": [{"id": 17, "usuario": "@user_0017", "dias_cuenta": 785, "cuenta_verificada": 0, "voto": "abrir_voto_a_todos", "comentario_original": "yo pago inscripción y no puedo votar absurdo..."}, {"id": 114, "usuario": "@user_0114", "dias_cuenta": 602, "cuenta_verificada": 1, "voto": "abstencion", "comentario_original": "el botón de votar está gris qué significa #encuesta"}, {"id": 125, "usuario": "@user_0125", "dias_cuenta": 446, "cuenta_verificada": 1, "voto": "abstencion", "comentario_original": "el botón de votar está gris qué significa pls"}, {"id": 193, "usuario": "@user_0193", "dias_cuenta": 402, "cuenta_verificada": 1, "voto": "abrir_voto_a_todos", "comentario_original": "yo pago inscripción y no puedo votar absurdo??"}, {"id": 273, "usuario": "@user_0273", "dias_cuenta": 1027, "cuenta_verificada": 1, "voto": "abrir_voto_a_todos", "comentario_original": "yo pago inscripción y no puedo votar absurdo"}, {"id": 314, "usuario": "@user_0314", "dias_cuenta": 1061, "cuenta_verificada": 1, "voto": "abstencion", "comentario_original": "el botón de votar está gris qué significa!"}, {"id": 452, "usuario": "@user_0452", "dias_cuenta": 1119, "cuenta_verificada": 1, "voto": "abstencion", "comentario_original": "yo pago inscripción y no puedo votar absurdo #encuesta"}, {"id": 531, "usuario": "@user_0531", "dias_cuenta": 770, "cuenta_verificada": 1, "voto": "abstencion", "comentario_original": "el botón de votar está gris qué significa..."}], "modelos": {"tree_stratified": {"accuracy_mean": 1.0, "accuracy_std": 0.0, "f1_macro_mean": 1.0, "f1_macro_std": 0.0}, "tree_group": {"accuracy_mean": 0.2523, "accuracy_std": 0.0712, "f1_macro_mean": 0.1879, "f1_macro_std": 0.0714}, "mlp_stratified": {"accuracy_mean": 1.0, "accuracy_std": 0.0, "f1_macro_mean": 1.0, "f1_macro_std": 0.0}, "mlp_group": {"accuracy_mean": 0.3045, "accuracy_std": 0.1596, "f1_macro_mean": 0.2331, "f1_macro_std": 0.1523}}};
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    let currentSlide = 1;
+    const totalSlides = 6;
+    let notesVisible = false;
+
+    function switchView(name, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function showSlide(n) {
+      currentSlide = Math.max(1, Math.min(totalSlides, n));
+      document.querySelectorAll('.slide').forEach(s => {
+        s.classList.toggle('active', Number(s.dataset.slide) === currentSlide);
+      });
+    }
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+    function toggleNotes() {
+      notesVisible = !notesVisible;
+      document.querySelectorAll('.speaker-notes').forEach(el => {
+        el.classList.toggle('visible', notesVisible);
+      });
+    }
+
+    function showSlide3Chart(which, btn) {
+      ['embudo', 'antiguedad', 'ejes'].forEach(id => {
+        document.getElementById('s3-' + id).style.display = (id === which) ? 'block' : 'none';
+      });
+      btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+      if (e.key.toLowerCase() === 'n') toggleNotes();
+    });
+
+    function renderTemplates() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const cat = document.getElementById('filter-cat').value;
+      const eje = document.getElementById('filter-eje').value;
+
+      const filtered = CORPUS_DATA.plantillas.filter(p => {
+        if (cat !== 'todas' && p.categoria !== cat) return false;
+        if (eje !== 'todos' && p.eje_argumentativo !== eje) return false;
+        if (q && !p.plantilla_base.toLowerCase().includes(q) && !p.plantilla_id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const sumFreq = filtered.reduce((acc, p) => acc + p.frecuencia, 0);
+      document.getElementById('explorer-summary').textContent =
+        `Mostrando ${filtered.length} de ${CORPUS_DATA.plantillas.length} plantillas (${sumFreq} comentarios acumulados, ${(sumFreq / 15).toFixed(1)}% del corpus).`;
+
+      const tbody = document.getElementById('templates-tbody');
+      tbody.innerHTML = filtered.map(p => `
+        <tr>
+          <td><code>${esc(p.plantilla_id)}</code></td>
+          <td><strong>${esc(p.plantilla_base)}</strong></td>
+          <td><span class="pill p-${esc(p.categoria)}">${esc(p.categoria)}</span></td>
+          <td><code>${esc(p.eje_argumentativo)}</code></td>
+          <td><strong>${p.frecuencia}</strong> (${p.porcentaje_corpus}%)</td>
+          <td>${p.puede_votar_1} sí / ${p.puede_votar_0} no</td>
+          <td>${p.voto_a_favor_de_restringir} / ${p.voto_abrir_voto_a_todos} / ${p.voto_abstencion} / ${p.voto_sin_permiso}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderKwic(word) {
+      document.querySelectorAll('#kwic-pills .sub-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.word === word);
+      });
+      const rows = CORPUS_DATA.kwic[word] || [];
+      document.getElementById('kwic-results').innerHTML = rows.map(r => `
+        <div class="kwic-row">
+          <div class="kwic-left">${esc(r.izquierda)}</div>
+          <div class="kwic-pivot">${esc(r.pivote)}</div>
+          <div class="kwic-right">${esc(r.derecha)} <span class="pill p-${esc(r.categoria)}" style="margin-left:8px;">${esc(r.plantilla_id)} · ${esc(r.categoria)}</span></div>
+        </div>
+      `).join('');
+    }
+
+    function initKwicAndAudit() {
+      const words = Object.keys(CORPUS_DATA.kwic);
+      const pills = document.getElementById('kwic-pills');
+      pills.innerHTML = words.map((w, idx) =>
+        `<button class="sub-btn ${idx === 0 ? 'active' : ''}" data-word="${esc(w)}" onclick="renderKwic(this.dataset.word)">${esc(w)}</button>`
+      ).join('');
+      if (words.length) renderKwic(words[0]);
+
+      document.getElementById('anomalias-list').innerHTML = CORPUS_DATA.anomalias.map(a => `
+        <div class="quote">
+          <strong>${esc(a.usuario)}</strong> (${a.dias_cuenta}d · verif=${a.cuenta_verificada} · puede_votar=${a.puede_votar})<br/>
+          “${esc(a.comentario_original)}”
+          <small>${esc(a.anomalia_regla)}</small>
+        </div>
+      `).join('');
+
+      document.getElementById('contradicciones-list').innerHTML = CORPUS_DATA.contradicciones.map(c => `
+        <div class="quote">
+          <strong>${esc(c.usuario)}</strong> (${c.dias_cuenta}d · verif=${c.cuenta_verificada} · voto=${esc(c.voto)})<br/>
+          “${esc(c.comentario_original)}”
+        </div>
+      `).join('');
+    }
+
+    renderTemplates();
+    initKwicAndAudit();
+  </script>
+</body>
+</html>

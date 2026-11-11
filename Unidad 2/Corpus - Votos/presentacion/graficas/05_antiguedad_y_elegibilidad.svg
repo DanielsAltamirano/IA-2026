@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-label="Distribución de Antigüedad (dias_cuenta) por Estatus de Voto">
+<style>
+  .bg { fill: #0f172a; }
+  .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+  .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .subtitle { font: 400 13px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .label { font: 600 13px 'Segoe UI', system-ui, sans-serif; fill: #e2e8f0; }
+  .muted { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .val { font: 700 12px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .axis { stroke: #475569; stroke-width: 1; }
+  .grid { stroke: #334155; stroke-width: 1; stroke-dasharray: 3 3; }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="420" rx="12" />
+<text class="title" x="32" y="40">Distribución de Antigüedad (dias_cuenta) por Estatus de Voto</text>
+<text class="subtitle" x="32" y="62">La brecha de antigüedad concentra el bloqueo en cuentas nuevas (&lt;=30 días), salvo anomalías puntuales.</text>
+<rect x="32" y="80" width="12" height="12" rx="2" fill="#f59e0b" />
+<text class="muted" x="50" y="91">Bloqueados (puede_votar = 0)</text>
+<rect x="260" y="80" width="12" height="12" rx="2" fill="#38bdf8" />
+<text class="muted" x="278" y="91">Habilitados (puede_votar = 1)</text>
+<line class="grid" x1="70" y1="350.0" x2="930" y2="350.0" />
+<text class="muted" x="60" y="354.0" text-anchor="end">0</text>
+<line class="grid" x1="70" y1="303.0" x2="930" y2="303.0" />
+<text class="muted" x="60" y="307.0" text-anchor="end">100</text>
+<line class="grid" x1="70" y1="255.9" x2="930" y2="255.9" />
+<text class="muted" x="60" y="259.9" text-anchor="end">200</text>
+<line class="grid" x1="70" y1="208.9" x2="930" y2="208.9" />
+<text class="muted" x="60" y="212.9" text-anchor="end">300</text>
+<line class="grid" x1="70" y1="161.9" x2="930" y2="161.9" />
+<text class="muted" x="60" y="165.9" text-anchor="end">400</text>
+<rect x="100.0" y="148.2" width="36" height="201.8" fill="#f59e0b" rx="3" />
+<text class="muted" x="118.0" y="142.2" text-anchor="middle">429</text>
+<rect x="144.0" y="346.7" width="36" height="3.3" fill="#38bdf8" rx="3" />
+<text class="muted" x="162.0" y="340.7" text-anchor="middle">7</text>
+<text class="label" x="140.0" y="372" text-anchor="middle">1-10d</text>
+<rect x="243.3" y="176.0" width="36" height="174.0" fill="#f59e0b" rx="3" />
+<text class="muted" x="261.3" y="170.0" text-anchor="middle">370</text>
+<rect x="287.3" y="348.6" width="36" height="1.4" fill="#38bdf8" rx="3" />
+<text class="muted" x="305.3" y="342.6" text-anchor="middle">3</text>
+<text class="label" x="283.3" y="372" text-anchor="middle">11-30d</text>
+<rect x="386.7" y="347.6" width="36" height="2.4" fill="#f59e0b" rx="3" />
+<text class="muted" x="404.7" y="341.6" text-anchor="middle">5</text>
+<rect x="430.7" y="340.6" width="36" height="9.4" fill="#38bdf8" rx="3" />
+<text class="muted" x="448.7" y="334.6" text-anchor="middle">20</text>
+<text class="label" x="426.7" y="372" text-anchor="middle">31-180d</text>
+<rect x="530.0" y="350.0" width="36" height="0.0" fill="#f59e0b" rx="3" />
+<text class="muted" x="548.0" y="344.0" text-anchor="middle">0</text>
+<rect x="574.0" y="328.4" width="36" height="21.6" fill="#38bdf8" rx="3" />
+<text class="muted" x="592.0" y="322.4" text-anchor="middle">46</text>
+<text class="label" x="570.0" y="372" text-anchor="middle">181-365d</text>
+<rect x="673.3" y="350.0" width="36" height="0.0" fill="#f59e0b" rx="3" />
+<text class="muted" x="691.3" y="344.0" text-anchor="middle">0</text>
+<rect x="717.3" y="149.2" width="36" height="200.8" fill="#38bdf8" rx="3" />
+<text class="muted" x="735.3" y="143.2" text-anchor="middle">427</text>
+<text class="label" x="713.3" y="372" text-anchor="middle">366-1000d</text>
+<rect x="816.7" y="350.0" width="36" height="0.0" fill="#f59e0b" rx="3" />
+<text class="muted" x="834.7" y="344.0" text-anchor="middle">0</text>
+<rect x="860.7" y="259.2" width="36" height="90.8" fill="#38bdf8" rx="3" />
+<text class="muted" x="878.7" y="253.2" text-anchor="middle">193</text>
+<text class="label" x="856.7" y="372" text-anchor="middle">&gt;1000d</text>
+<line class="axis" x1="70" y1="350" x2="930" y2="350" />
+<text class="muted" x="32" y="396">Destacado: 799 de 804 bloqueados tienen &lt;=30 días; en 31-180d hay 5 casos límite aún bloqueados (31-32 días).</text>
+</svg>

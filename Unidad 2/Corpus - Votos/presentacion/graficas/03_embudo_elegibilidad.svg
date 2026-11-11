@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="Embudo de Elegibilidad y Reglas Implícitas (N = 1,500)">
+<style>
+  .bg { fill: #0f172a; }
+  .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+  .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .subtitle { font: 400 13px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .label { font: 600 13px 'Segoe UI', system-ui, sans-serif; fill: #e2e8f0; }
+  .muted { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .val { font: 700 12px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .axis { stroke: #475569; stroke-width: 1; }
+  .grid { stroke: #334155; stroke-width: 1; stroke-dasharray: 3 3; }
+</style>
+<rect class="bg" x="0" y="0" width="920" height="420" rx="12" />
+<text class="title" x="32" y="40">Embudo de Elegibilidad y Reglas Implícitas (N = 1,500)</text>
+<text class="subtitle" x="32" y="62">Cómo la verificación de identidad y la antigüedad filtran la participación hasta llegar a los 439 votos efectivos.</text>
+<line x1="226" y1="185" x2="268" y2="138" stroke="#64748b" stroke-width="2" />
+<line x1="226" y1="215" x2="268" y2="270" stroke="#64748b" stroke-width="2" />
+<line x1="493" y1="250" x2="535" y2="135" stroke="#64748b" stroke-width="2" />
+<line x1="493" y1="276" x2="535" y2="276" stroke="#64748b" stroke-width="2" />
+<line x1="700" y1="260" x2="735" y2="213" stroke="#64748b" stroke-width="2" />
+<line x1="700" y1="290" x2="735" y2="313" stroke="#64748b" stroke-width="2" />
+<rect x="36" y="155" width="190" height="96" rx="8" fill="#334155" stroke="#60a5fa" stroke-width="2" />
+<text class="label" x="48" y="179">Comunidad Total</text>
+<text class="title" style="font-size:17px" x="48" y="205">1500 comentarios</text>
+<text class="muted" x="48" y="227">100% usuarios únicos</text>
+<rect x="268" y="92" width="225" height="92" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+<text class="label" x="280" y="116">Sin permiso (puede_votar=0)</text>
+<text class="title" style="font-size:17px" x="280" y="142">804 (53.6%)</text>
+<text class="muted" x="280" y="164">0% verificadas | Mediana 10d</text>
+<rect x="268" y="222" width="225" height="108" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+<text class="label" x="280" y="246">Habilitados (puede_votar=1)</text>
+<text class="title" style="font-size:17px" x="280" y="272">696 (46.4%)</text>
+<text class="muted" x="280" y="294">560 verificadas + 136 veteranas</text>
+<rect x="535" y="92" width="165" height="86" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+<text class="label" x="547" y="116">Abstención en urna</text>
+<text class="title" style="font-size:17px" x="547" y="142">257 (36.9% hab.)</text>
+<text class="muted" x="547" y="164">No emiten postura</text>
+<rect x="535" y="228" width="165" height="96" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="2" />
+<text class="label" x="547" y="252">Votos efectivos</text>
+<text class="title" style="font-size:17px" x="547" y="278">439 (29.3% tot.)</text>
+<text class="muted" x="547" y="300">Deciden la encuesta</text>
+<rect x="735" y="175" width="155" height="76" rx="8" fill="#14532d" stroke="#22c55e" stroke-width="2" />
+<text class="label" x="747" y="199">Restringir</text>
+<text class="title" style="font-size:17px" x="747" y="225">243 (55.4% eff.)</text>
+<text class="muted" x="747" y="247">Ganador en urna</text>
+<rect x="735" y="275" width="155" height="76" rx="8" fill="#7f1d1d" stroke="#ef4444" stroke-width="2" />
+<text class="label" x="747" y="299">Abrir a todos</text>
+<text class="title" style="font-size:17px" x="747" y="325">196 (44.6% eff.)</text>
+<text class="muted" x="747" y="347">Minoría en urna</text>
+<text class="muted" x="32" y="395">Auditoría: 5 cuentas con 31–32d siguen bloqueadas y 1 cuenta de 1d sin verificar (@user_0183) fue habilitada.</text>
+</svg>

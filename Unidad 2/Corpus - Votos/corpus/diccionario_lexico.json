@@ -1,0 +1,1223 @@
+{
+  "resumen_general": {
+    "total_registros": 1500,
+    "plantillas_canonicas": 44,
+    "comentarios_exactos_unicos": 344,
+    "total_tokens_limpios": 11367,
+    "vocabulario_unico": 157,
+    "type_token_ratio": 0.0138,
+    "longitud_media_palabras": 7.58
+  },
+  "distribuciones": {
+    "categoria": {
+      "queja": 417,
+      "explica_regla": 344,
+      "en_contra_restriccion": 272,
+      "a_favor_restriccion": 261,
+      "neutro_pregunta": 206
+    },
+    "sentimiento": {
+      "negativo": 689,
+      "neutro": 550,
+      "positivo": 261
+    },
+    "postura_debate": {
+      "afectado_critico": 417,
+      "informativo_regla": 344,
+      "abrir_voto": 272,
+      "restringir_voto": 261,
+      "consulta_operativa": 206
+    },
+    "eje_argumentativo": {
+      "friccion_y_opacidad": 433,
+      "legitimidad_democratica": 296,
+      "verificacion_identidad": 192,
+      "seguridad_antibots": 177,
+      "antiguedad_minima": 172,
+      "integridad_y_reglas": 129,
+      "pertenencia_estudiantil": 101
+    },
+    "puede_votar": {
+      "0": 804,
+      "1": 696
+    },
+    "cuenta_verificada": {
+      "0": 940,
+      "1": 560
+    },
+    "voto": {
+      "sin_permiso": 804,
+      "abstencion": 257,
+      "a_favor_de_restringir": 243,
+      "abrir_voto_a_todos": 196
+    },
+    "voto_efectivo": {
+      "a_favor_de_restringir": 243,
+      "abrir_voto_a_todos": 196
+    },
+    "regla_elegibilidad": {
+      "nueva_no_verificada_bloqueada": 799,
+      "verificada_habilitada": 560,
+      "veterana_no_verificada_habilitada": 135,
+      "anomalia_gt30d_no_verificada_bloqueada": 5,
+      "anomalia_1d_no_verificada_habilitada": 1
+    },
+    "marcador_superficial": {
+      "ninguno": 328,
+      "pls": 189,
+      ".": 182,
+      "#encuesta": 169,
+      "...": 167,
+      "??": 163,
+      "!": 162,
+      "#voto": 140
+    }
+  },
+  "cruces_clave": {
+    "puede_votar_vs_categoria": {
+      "a_favor_restriccion": {
+        "0": 33,
+        "1": 228
+      },
+      "en_contra_restriccion": {
+        "0": 107,
+        "1": 165
+      },
+      "explica_regla": {
+        "0": 158,
+        "1": 186
+      },
+      "neutro_pregunta": {
+        "0": 89,
+        "1": 117
+      },
+      "queja": {
+        "0": 417,
+        "1": 0
+      }
+    },
+    "puede_votar_vs_sentimiento": {
+      "negativo": {
+        "0": 524,
+        "1": 165
+      },
+      "neutro": {
+        "0": 247,
+        "1": 303
+      },
+      "positivo": {
+        "0": 33,
+        "1": 228
+      }
+    },
+    "categoria_vs_voto_habilitados": {
+      "a_favor_de_restringir": {
+        "a_favor_restriccion": 165,
+        "en_contra_restriccion": 0,
+        "explica_regla": 51,
+        "neutro_pregunta": 27
+      },
+      "abrir_voto_a_todos": {
+        "a_favor_restriccion": 0,
+        "en_contra_restriccion": 129,
+        "explica_regla": 42,
+        "neutro_pregunta": 25
+      },
+      "abstencion": {
+        "a_favor_restriccion": 63,
+        "en_contra_restriccion": 36,
+        "explica_regla": 93,
+        "neutro_pregunta": 65
+      }
+    },
+    "eje_vs_puede_votar": {
+      "0": {
+        "antiguedad_minima": 101,
+        "friccion_y_opacidad": 328,
+        "integridad_y_reglas": 23,
+        "legitimidad_democratica": 164,
+        "pertenencia_estudiantil": 68,
+        "seguridad_antibots": 42,
+        "verificacion_identidad": 78
+      },
+      "1": {
+        "antiguedad_minima": 71,
+        "friccion_y_opacidad": 105,
+        "integridad_y_reglas": 106,
+        "legitimidad_democratica": 132,
+        "pertenencia_estudiantil": 33,
+        "seguridad_antibots": 135,
+        "verificacion_identidad": 114
+      }
+    },
+    "dias_cuenta_por_puede_votar": {
+      "0": {
+        "n": 804,
+        "media": 10.03,
+        "mediana": 10.0,
+        "min": 1,
+        "max": 32
+      },
+      "1": {
+        "n": 696,
+        "media": 800.06,
+        "mediana": 813.0,
+        "min": 1,
+        "max": 1768
+      }
+    }
+  },
+  "auditoria": {
+    "total_anomalias_regla": 6,
+    "detalle_anomalias_regla": [
+      {
+        "id": 183,
+        "usuario": "@user_0183",
+        "dias_cuenta": 1,
+        "cuenta_verificada": 0,
+        "puede_votar": 1,
+        "anomalia_regla": "habilitado_con_pocos_dias_sin_verificar",
+        "comentario_original": "excluir gente del voto es antidemocrático."
+      },
+      {
+        "id": 198,
+        "usuario": "@user_0198",
+        "dias_cuenta": 32,
+        "cuenta_verificada": 0,
+        "puede_votar": 0,
+        "anomalia_regla": "bloqueado_con_mas_de_30_dias",
+        "comentario_original": "cuántos días de cuenta necesito para votar!"
+      },
+      {
+        "id": 246,
+        "usuario": "@user_0246",
+        "dias_cuenta": 31,
+        "cuenta_verificada": 0,
+        "puede_votar": 0,
+        "anomalia_regla": "bloqueado_con_mas_de_30_dias",
+        "comentario_original": "abrir el voto a todos haría más legítima la encuesta pls"
+      },
+      {
+        "id": 446,
+        "usuario": "@user_0446",
+        "dias_cuenta": 32,
+        "cuenta_verificada": 0,
+        "puede_votar": 0,
+        "anomalia_regla": "bloqueado_con_mas_de_30_dias",
+        "comentario_original": "el reglamento dice: no todos pueden votar!"
+      },
+      {
+        "id": 489,
+        "usuario": "@user_0489",
+        "dias_cuenta": 31,
+        "cuenta_verificada": 0,
+        "puede_votar": 0,
+        "anomalia_regla": "bloqueado_con_mas_de_30_dias",
+        "comentario_original": "intenté votar tres veces y me rechaza"
+      },
+      {
+        "id": 759,
+        "usuario": "@user_0759",
+        "dias_cuenta": 32,
+        "cuenta_verificada": 0,
+        "puede_votar": 0,
+        "anomalia_regla": "bloqueado_con_mas_de_30_dias",
+        "comentario_original": "yo pago inscripción y no puedo votar absurdo"
+      }
+    ],
+    "total_contradicciones_texto_permiso": 33,
+    "ejemplos_contradicciones": [
+      {
+        "id": 17,
+        "usuario": "@user_0017",
+        "dias_cuenta": 785,
+        "cuenta_verificada": 0,
+        "voto": "abrir_voto_a_todos",
+        "comentario_original": "yo pago inscripción y no puedo votar absurdo..."
+      },
+      {
+        "id": 114,
+        "usuario": "@user_0114",
+        "dias_cuenta": 602,
+        "cuenta_verificada": 1,
+        "voto": "abstencion",
+        "comentario_original": "el botón de votar está gris qué significa #encuesta"
+      },
+      {
+        "id": 125,
+        "usuario": "@user_0125",
+        "dias_cuenta": 446,
+        "cuenta_verificada": 1,
+        "voto": "abstencion",
+        "comentario_original": "el botón de votar está gris qué significa pls"
+      },
+      {
+        "id": 193,
+        "usuario": "@user_0193",
+        "dias_cuenta": 402,
+        "cuenta_verificada": 1,
+        "voto": "abrir_voto_a_todos",
+        "comentario_original": "yo pago inscripción y no puedo votar absurdo??"
+      },
+      {
+        "id": 273,
+        "usuario": "@user_0273",
+        "dias_cuenta": 1027,
+        "cuenta_verificada": 1,
+        "voto": "abrir_voto_a_todos",
+        "comentario_original": "yo pago inscripción y no puedo votar absurdo"
+      },
+      {
+        "id": 314,
+        "usuario": "@user_0314",
+        "dias_cuenta": 1061,
+        "cuenta_verificada": 1,
+        "voto": "abstencion",
+        "comentario_original": "el botón de votar está gris qué significa!"
+      },
+      {
+        "id": 452,
+        "usuario": "@user_0452",
+        "dias_cuenta": 1119,
+        "cuenta_verificada": 1,
+        "voto": "abstencion",
+        "comentario_original": "yo pago inscripción y no puedo votar absurdo #encuesta"
+      },
+      {
+        "id": 531,
+        "usuario": "@user_0531",
+        "dias_cuenta": 770,
+        "cuenta_verificada": 1,
+        "voto": "abstencion",
+        "comentario_original": "el botón de votar está gris qué significa..."
+      }
+    ],
+    "bloqueados_a_favor_restriccion": 33
+  },
+  "lexico": {
+    "top_25_unigramas_totales": [
+      {
+        "palabra": "votar",
+        "frecuencia": 1038
+      },
+      {
+        "palabra": "no",
+        "frecuencia": 687
+      },
+      {
+        "palabra": "de",
+        "frecuencia": 425
+      },
+      {
+        "palabra": "todos",
+        "frecuencia": 383
+      },
+      {
+        "palabra": "pueden",
+        "frecuencia": 331
+      },
+      {
+        "palabra": "voto",
+        "frecuencia": 287
+      },
+      {
+        "palabra": "la",
+        "frecuencia": 256
+      },
+      {
+        "palabra": "y",
+        "frecuencia": 234
+      },
+      {
+        "palabra": "para",
+        "frecuencia": 233
+      },
+      {
+        "palabra": "el",
+        "frecuencia": 227
+      },
+      {
+        "palabra": "que",
+        "frecuencia": 203
+      },
+      {
+        "palabra": "me",
+        "frecuencia": 171
+      },
+      {
+        "palabra": "si",
+        "frecuencia": 160
+      },
+      {
+        "palabra": "es",
+        "frecuencia": 152
+      },
+      {
+        "palabra": "qué",
+        "frecuencia": 142
+      },
+      {
+        "palabra": "encuesta",
+        "frecuencia": 141
+      },
+      {
+        "palabra": "cuentas",
+        "frecuencia": 125
+      },
+      {
+        "palabra": "más",
+        "frecuencia": 118
+      },
+      {
+        "palabra": "alumnos",
+        "frecuencia": 116
+      },
+      {
+        "palabra": "hay",
+        "frecuencia": 111
+      },
+      {
+        "palabra": "permiso",
+        "frecuencia": 110
+      },
+      {
+        "palabra": "poder",
+        "frecuencia": 105
+      },
+      {
+        "palabra": "puedo",
+        "frecuencia": 102
+      },
+      {
+        "palabra": "votos",
+        "frecuencia": 101
+      },
+      {
+        "palabra": "solo",
+        "frecuencia": 98
+      }
+    ],
+    "top_25_unigramas_contenido": [
+      {
+        "palabra": "votar",
+        "frecuencia": 1038
+      },
+      {
+        "palabra": "no",
+        "frecuencia": 687
+      },
+      {
+        "palabra": "todos",
+        "frecuencia": 383
+      },
+      {
+        "palabra": "pueden",
+        "frecuencia": 331
+      },
+      {
+        "palabra": "voto",
+        "frecuencia": 287
+      },
+      {
+        "palabra": "qué",
+        "frecuencia": 142
+      },
+      {
+        "palabra": "encuesta",
+        "frecuencia": 141
+      },
+      {
+        "palabra": "cuentas",
+        "frecuencia": 125
+      },
+      {
+        "palabra": "más",
+        "frecuencia": 118
+      },
+      {
+        "palabra": "alumnos",
+        "frecuencia": 116
+      },
+      {
+        "palabra": "permiso",
+        "frecuencia": 110
+      },
+      {
+        "palabra": "poder",
+        "frecuencia": 105
+      },
+      {
+        "palabra": "puedo",
+        "frecuencia": 102
+      },
+      {
+        "palabra": "votos",
+        "frecuencia": 101
+      },
+      {
+        "palabra": "solo",
+        "frecuencia": 98
+      },
+      {
+        "palabra": "sí",
+        "frecuencia": 86
+      },
+      {
+        "palabra": "cuenta",
+        "frecuencia": 86
+      },
+      {
+        "palabra": "bloquea",
+        "frecuencia": 81
+      },
+      {
+        "palabra": "bots",
+        "frecuencia": 73
+      },
+      {
+        "palabra": "dejan",
+        "frecuencia": 71
+      },
+      {
+        "palabra": "sin",
+        "frecuencia": 71
+      },
+      {
+        "palabra": "puedan",
+        "frecuencia": 71
+      },
+      {
+        "palabra": "dice",
+        "frecuencia": 69
+      },
+      {
+        "palabra": "restricción",
+        "frecuencia": 68
+      },
+      {
+        "palabra": "días",
+        "frecuencia": 65
+      }
+    ],
+    "top_15_bigramas_totales": [
+      {
+        "ngrama": "pueden votar",
+        "frecuencia": 331
+      },
+      {
+        "ngrama": "no todos",
+        "frecuencia": 301
+      },
+      {
+        "ngrama": "todos pueden",
+        "frecuencia": 199
+      },
+      {
+        "ngrama": "para votar",
+        "frecuencia": 180
+      },
+      {
+        "ngrama": "poder votar",
+        "frecuencia": 105
+      },
+      {
+        "ngrama": "la encuesta",
+        "frecuencia": 104
+      },
+      {
+        "ngrama": "de voto",
+        "frecuencia": 101
+      },
+      {
+        "ngrama": "permiso para",
+        "frecuencia": 84
+      },
+      {
+        "ngrama": "no es",
+        "frecuencia": 79
+      },
+      {
+        "ngrama": "no puedo",
+        "frecuencia": 76
+      },
+      {
+        "ngrama": "voto es",
+        "frecuencia": 73
+      },
+      {
+        "ngrama": "y no",
+        "frecuencia": 72
+      },
+      {
+        "ngrama": "dejan votar",
+        "frecuencia": 71
+      },
+      {
+        "ngrama": "que no",
+        "frecuencia": 71
+      },
+      {
+        "ngrama": "todos puedan",
+        "frecuencia": 71
+      }
+    ],
+    "top_15_trigramas_totales": [
+      {
+        "ngrama": "no todos pueden",
+        "frecuencia": 199
+      },
+      {
+        "ngrama": "todos pueden votar",
+        "frecuencia": 199
+      },
+      {
+        "ngrama": "permiso para votar",
+        "frecuencia": 84
+      },
+      {
+        "ngrama": "que no todos",
+        "frecuencia": 71
+      },
+      {
+        "ngrama": "no todos puedan",
+        "frecuencia": 71
+      },
+      {
+        "ngrama": "todos puedan votar",
+        "frecuencia": 71
+      },
+      {
+        "ngrama": "si no todos",
+        "frecuencia": 66
+      },
+      {
+        "ngrama": "por qué no",
+        "frecuencia": 66
+      },
+      {
+        "ngrama": "qué no todos",
+        "frecuencia": 66
+      },
+      {
+        "ngrama": "todos los alumnos",
+        "frecuencia": 46
+      },
+      {
+        "ngrama": "los alumnos deberían",
+        "frecuencia": 46
+      },
+      {
+        "ngrama": "alumnos deberían poder",
+        "frecuencia": 46
+      },
+      {
+        "ngrama": "deberían poder votar",
+        "frecuencia": 46
+      },
+      {
+        "ngrama": "quiero votar y",
+        "frecuencia": 46
+      },
+      {
+        "ngrama": "votar y la",
+        "frecuencia": 46
+      }
+    ],
+    "tfidf_por_categoria": {
+      "a_favor_restriccion": [
+        {
+          "termino": "voto",
+          "tfidf_medio": 0.0835
+        },
+        {
+          "termino": "bots",
+          "tfidf_medio": 0.0725
+        },
+        {
+          "termino": "votos",
+          "tfidf_medio": 0.0578
+        },
+        {
+          "termino": "restricción voto",
+          "tfidf_medio": 0.0545
+        },
+        {
+          "termino": "protege",
+          "tfidf_medio": 0.0545
+        },
+        {
+          "termino": "voto protege",
+          "tfidf_medio": 0.0545
+        },
+        {
+          "termino": "resultado",
+          "tfidf_medio": 0.0545
+        },
+        {
+          "termino": "protege resultado",
+          "tfidf_medio": 0.0545
+        }
+      ],
+      "en_contra_restriccion": [
+        {
+          "termino": "todos",
+          "tfidf_medio": 0.1046
+        },
+        {
+          "termino": "quitar",
+          "tfidf_medio": 0.0735
+        },
+        {
+          "termino": "quitar restricción",
+          "tfidf_medio": 0.0735
+        },
+        {
+          "termino": "deberían",
+          "tfidf_medio": 0.0671
+        },
+        {
+          "termino": "alumnos deberían",
+          "tfidf_medio": 0.0671
+        },
+        {
+          "termino": "todos alumnos",
+          "tfidf_medio": 0.0671
+        },
+        {
+          "termino": "deberían poder",
+          "tfidf_medio": 0.0671
+        },
+        {
+          "termino": "restricción",
+          "tfidf_medio": 0.0626
+        }
+      ],
+      "explica_regla": [
+        {
+          "termino": "pueden",
+          "tfidf_medio": 0.095
+        },
+        {
+          "termino": "pueden votar",
+          "tfidf_medio": 0.095
+        },
+        {
+          "termino": "votar",
+          "tfidf_medio": 0.0888
+        },
+        {
+          "termino": "cuentas",
+          "tfidf_medio": 0.076
+        },
+        {
+          "termino": "solo",
+          "tfidf_medio": 0.0627
+        },
+        {
+          "termino": "no",
+          "tfidf_medio": 0.0606
+        },
+        {
+          "termino": "alumnos",
+          "tfidf_medio": 0.0546
+        },
+        {
+          "termino": "sospechoso bot",
+          "tfidf_medio": 0.0488
+        }
+      ],
+      "neutro_pregunta": [
+        {
+          "termino": "qué",
+          "tfidf_medio": 0.1132
+        },
+        {
+          "termino": "puede",
+          "tfidf_medio": 0.0943
+        },
+        {
+          "termino": "puede votar",
+          "tfidf_medio": 0.0943
+        },
+        {
+          "termino": "votar",
+          "tfidf_medio": 0.0874
+        },
+        {
+          "termino": "sí",
+          "tfidf_medio": 0.077
+        },
+        {
+          "termino": "cuenta",
+          "tfidf_medio": 0.0684
+        },
+        {
+          "termino": "sabe qué",
+          "tfidf_medio": 0.0642
+        },
+        {
+          "termino": "sabe",
+          "tfidf_medio": 0.0642
+        }
+      ],
+      "queja": [
+        {
+          "termino": "no",
+          "tfidf_medio": 0.1353
+        },
+        {
+          "termino": "votar",
+          "tfidf_medio": 0.0992
+        },
+        {
+          "termino": "votar encuesta",
+          "tfidf_medio": 0.0688
+        },
+        {
+          "termino": "no todos",
+          "tfidf_medio": 0.0653
+        },
+        {
+          "termino": "todos",
+          "tfidf_medio": 0.0592
+        },
+        {
+          "termino": "permiso votar",
+          "tfidf_medio": 0.0592
+        },
+        {
+          "termino": "encuesta",
+          "tfidf_medio": 0.0586
+        },
+        {
+          "termino": "permiso",
+          "tfidf_medio": 0.0552
+        }
+      ]
+    },
+    "tfidf_por_eje": {
+      "antiguedad_minima": [
+        {
+          "termino": "días",
+          "tfidf_medio": 0.1115
+        },
+        {
+          "termino": "cuentas",
+          "tfidf_medio": 0.0935
+        },
+        {
+          "termino": "30 días",
+          "tfidf_medio": 0.0792
+        },
+        {
+          "termino": "30",
+          "tfidf_medio": 0.0792
+        },
+        {
+          "termino": "más 30",
+          "tfidf_medio": 0.0792
+        },
+        {
+          "termino": "votar necesitas",
+          "tfidf_medio": 0.0792
+        },
+        {
+          "termino": "necesitas",
+          "tfidf_medio": 0.0792
+        },
+        {
+          "termino": "necesitas más",
+          "tfidf_medio": 0.0792
+        }
+      ],
+      "friccion_y_opacidad": [
+        {
+          "termino": "votar",
+          "tfidf_medio": 0.1022
+        },
+        {
+          "termino": "qué",
+          "tfidf_medio": 0.0833
+        },
+        {
+          "termino": "permiso",
+          "tfidf_medio": 0.0718
+        },
+        {
+          "termino": "qué no",
+          "tfidf_medio": 0.0617
+        },
+        {
+          "termino": "permiso votar",
+          "tfidf_medio": 0.0571
+        },
+        {
+          "termino": "no",
+          "tfidf_medio": 0.0566
+        },
+        {
+          "termino": "todos pueden",
+          "tfidf_medio": 0.0453
+        },
+        {
+          "termino": "cuenta",
+          "tfidf_medio": 0.045
+        }
+      ],
+      "integridad_y_reglas": [
+        {
+          "termino": "voto",
+          "tfidf_medio": 0.1202
+        },
+        {
+          "termino": "protege",
+          "tfidf_medio": 0.1102
+        },
+        {
+          "termino": "resultado",
+          "tfidf_medio": 0.1102
+        },
+        {
+          "termino": "restricción voto",
+          "tfidf_medio": 0.1102
+        },
+        {
+          "termino": "voto protege",
+          "tfidf_medio": 0.1102
+        },
+        {
+          "termino": "protege resultado",
+          "tfidf_medio": 0.1102
+        },
+        {
+          "termino": "voto necesario",
+          "tfidf_medio": 0.1049
+        },
+        {
+          "termino": "necesario foro",
+          "tfidf_medio": 0.1049
+        }
+      ],
+      "legitimidad_democratica": [
+        {
+          "termino": "todos",
+          "tfidf_medio": 0.1492
+        },
+        {
+          "termino": "no",
+          "tfidf_medio": 0.1214
+        },
+        {
+          "termino": "no todos",
+          "tfidf_medio": 0.1077
+        },
+        {
+          "termino": "todos pueden",
+          "tfidf_medio": 0.0923
+        },
+        {
+          "termino": "pueden votar",
+          "tfidf_medio": 0.0768
+        },
+        {
+          "termino": "pueden",
+          "tfidf_medio": 0.0768
+        },
+        {
+          "termino": "votar",
+          "tfidf_medio": 0.0755
+        },
+        {
+          "termino": "quitar restricción",
+          "tfidf_medio": 0.0675
+        }
+      ],
+      "pertenencia_estudiantil": [
+        {
+          "termino": "no puedo",
+          "tfidf_medio": 0.2181
+        },
+        {
+          "termino": "puedo",
+          "tfidf_medio": 0.2021
+        },
+        {
+          "termino": "alumno no",
+          "tfidf_medio": 0.1518
+        },
+        {
+          "termino": "emitir",
+          "tfidf_medio": 0.1518
+        },
+        {
+          "termino": "puedo emitir",
+          "tfidf_medio": 0.1518
+        },
+        {
+          "termino": "alumno",
+          "tfidf_medio": 0.1518
+        },
+        {
+          "termino": "emitir voto",
+          "tfidf_medio": 0.1518
+        },
+        {
+          "termino": "soy",
+          "tfidf_medio": 0.1518
+        }
+      ],
+      "seguridad_antibots": [
+        {
+          "termino": "dejan",
+          "tfidf_medio": 0.1322
+        },
+        {
+          "termino": "dejan votar",
+          "tfidf_medio": 0.1322
+        },
+        {
+          "termino": "bots",
+          "tfidf_medio": 0.1069
+        },
+        {
+          "termino": "bot no",
+          "tfidf_medio": 0.0948
+        },
+        {
+          "termino": "no dejan",
+          "tfidf_medio": 0.0948
+        },
+        {
+          "termino": "sospechoso bot",
+          "tfidf_medio": 0.0948
+        },
+        {
+          "termino": "bot",
+          "tfidf_medio": 0.0948
+        },
+        {
+          "termino": "sospechoso",
+          "tfidf_medio": 0.0948
+        }
+      ],
+      "verificacion_identidad": [
+        {
+          "termino": "solo",
+          "tfidf_medio": 0.1524
+        },
+        {
+          "termino": "cuentas verificadas",
+          "tfidf_medio": 0.1086
+        },
+        {
+          "termino": "verificadas",
+          "tfidf_medio": 0.1086
+        },
+        {
+          "termino": "pueden",
+          "tfidf_medio": 0.1069
+        },
+        {
+          "termino": "pueden votar",
+          "tfidf_medio": 0.1069
+        },
+        {
+          "termino": "alumnos",
+          "tfidf_medio": 0.0978
+        },
+        {
+          "termino": "cuentas",
+          "tfidf_medio": 0.0899
+        },
+        {
+          "termino": "votar",
+          "tfidf_medio": 0.0768
+        }
+      ]
+    },
+    "concordancias_kwic": {
+      "bots": [
+        {
+          "plantilla_id": "P11",
+          "izquierda": "sin filtro de voto gana quien tenga más",
+          "pivote": "bots",
+          "derecha": "",
+          "categoria": "a_favor_restriccion",
+          "eje": "seguridad_antibots",
+          "ejemplo_original": "sin filtro de voto gana quien tenga más bots #voto"
+        },
+        {
+          "plantilla_id": "P22",
+          "izquierda": "está bien que no todos puedan votar así evitan",
+          "pivote": "bots",
+          "derecha": "",
+          "categoria": "a_favor_restriccion",
+          "eje": "seguridad_antibots",
+          "ejemplo_original": "está bien que no todos puedan votar así evitan bots."
+        }
+      ],
+      "verificadas": [
+        {
+          "plantilla_id": "P35",
+          "izquierda": "apoyo que solo voten cuentas",
+          "pivote": "verificadas",
+          "derecha": "",
+          "categoria": "a_favor_restriccion",
+          "eje": "verificacion_identidad",
+          "ejemplo_original": "apoyo que solo voten cuentas verificadas."
+        },
+        {
+          "plantilla_id": "P26",
+          "izquierda": "solo cuentas",
+          "pivote": "verificadas",
+          "derecha": "pueden votar",
+          "categoria": "explica_regla",
+          "eje": "verificacion_identidad",
+          "ejemplo_original": "solo cuentas verificadas pueden votar pls"
+        }
+      ],
+      "todos": [
+        {
+          "plantilla_id": "P22",
+          "izquierda": "está bien que no",
+          "pivote": "todos",
+          "derecha": "puedan votar así evitan bots",
+          "categoria": "a_favor_restriccion",
+          "eje": "seguridad_antibots",
+          "ejemplo_original": "está bien que no todos puedan votar así evitan bots."
+        },
+        {
+          "plantilla_id": "P03",
+          "izquierda": "",
+          "pivote": "todos",
+          "derecha": "los alumnos deberían poder votar",
+          "categoria": "en_contra_restriccion",
+          "eje": "legitimidad_democratica",
+          "ejemplo_original": "todos los alumnos deberían poder votar"
+        },
+        {
+          "plantilla_id": "P18",
+          "izquierda": "abrir el voto a",
+          "pivote": "todos",
+          "derecha": "haría más legítima la encuesta",
+          "categoria": "en_contra_restriccion",
+          "eje": "legitimidad_democratica",
+          "ejemplo_original": "abrir el voto a todos haría más legítima la encuesta pls"
+        },
+        {
+          "plantilla_id": "P28",
+          "izquierda": "concuerdo no",
+          "pivote": "todos",
+          "derecha": "deben poder votar aquí",
+          "categoria": "a_favor_restriccion",
+          "eje": "integridad_y_reglas",
+          "ejemplo_original": "concuerdo: no todos deben poder votar aquí!"
+        },
+        {
+          "plantilla_id": "P15",
+          "izquierda": "no es justo que no",
+          "pivote": "todos",
+          "derecha": "puedan votar",
+          "categoria": "queja",
+          "eje": "legitimidad_democratica",
+          "ejemplo_original": "no es justo que no todos puedan votar"
+        }
+      ],
+      "permiso": [
+        {
+          "plantilla_id": "P05",
+          "izquierda": "aparece el mensaje no tienes",
+          "pivote": "permiso",
+          "derecha": "para votar",
+          "categoria": "queja",
+          "eje": "friccion_y_opacidad",
+          "ejemplo_original": "aparece el mensaje: no tienes permiso para votar."
+        },
+        {
+          "plantilla_id": "P38",
+          "izquierda": "puedo recuperar el",
+          "pivote": "permiso",
+          "derecha": "de voto",
+          "categoria": "neutro_pregunta",
+          "eje": "friccion_y_opacidad",
+          "ejemplo_original": "puedo recuperar el permiso de voto pls"
+        },
+        {
+          "plantilla_id": "P10",
+          "izquierda": "dice que mi cuenta no tiene",
+          "pivote": "permiso",
+          "derecha": "para votar",
+          "categoria": "queja",
+          "eje": "friccion_y_opacidad",
+          "ejemplo_original": "dice que mi cuenta no tiene permiso para votar #encuesta"
+        }
+      ],
+      "discrimina": [
+        {
+          "plantilla_id": "P14",
+          "izquierda": "la regla de no todos pueden votar",
+          "pivote": "discrimina",
+          "derecha": "",
+          "categoria": "en_contra_restriccion",
+          "eje": "legitimidad_democratica",
+          "ejemplo_original": "la regla de no todos pueden votar discrimina."
+        }
+      ],
+      "inscripción": [
+        {
+          "plantilla_id": "P32",
+          "izquierda": "yo pago",
+          "pivote": "inscripción",
+          "derecha": "y no puedo votar absurdo",
+          "categoria": "en_contra_restriccion",
+          "eje": "pertenencia_estudiantil",
+          "ejemplo_original": "yo pago inscripción y no puedo votar absurdo..."
+        }
+      ],
+      "antigüedad": [
+        {
+          "plantilla_id": "P08",
+          "izquierda": "para votar necesitas más de 30 días de",
+          "pivote": "antigüedad",
+          "derecha": "",
+          "categoria": "explica_regla",
+          "eje": "antiguedad_minima",
+          "ejemplo_original": "para votar necesitas más de 30 días de antigüedad #encuesta"
+        }
+      ],
+      "seguridad": [
+        {
+          "plantilla_id": "P31",
+          "izquierda": "las cuentas nuevas no pueden votar por",
+          "pivote": "seguridad",
+          "derecha": "",
+          "categoria": "explica_regla",
+          "eje": "antiguedad_minima",
+          "ejemplo_original": "las cuentas nuevas no pueden votar por seguridad."
+        }
+      ],
+      "legítima": [
+        {
+          "plantilla_id": "P18",
+          "izquierda": "abrir el voto a todos haría más",
+          "pivote": "legítima",
+          "derecha": "la encuesta",
+          "categoria": "en_contra_restriccion",
+          "eje": "legitimidad_democratica",
+          "ejemplo_original": "abrir el voto a todos haría más legítima la encuesta pls"
+        }
+      ],
+      "error": [
+        {
+          "plantilla_id": "P04",
+          "izquierda": "me sale",
+          "pivote": "error",
+          "derecha": "403 al intentar votar",
+          "categoria": "queja",
+          "eje": "friccion_y_opacidad",
+          "ejemplo_original": "me sale error 403 al intentar votar."
+        }
+      ]
+    }
+  }
+}

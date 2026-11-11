@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 440" width="980" height="440" role="img" aria-label="Hallazgo Lingüístico: Confusión Tipográfica &#x27;31/ATLAS&#x27; vs. Designación &#x27;3I/ATLAS&#x27;">
+<style>
+  .bg { fill: #0f172a; }
+  .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+  .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .subtitle { font: 400 13px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .label { font: 600 13px 'Segoe UI', system-ui, sans-serif; fill: #e2e8f0; }
+  .muted { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .val { font: 700 12px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .axis { stroke: #475569; stroke-width: 1; }
+  .grid { stroke: #334155; stroke-width: 1; stroke-dasharray: 3 3; }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="440" rx="12" />
+<text class="title" x="32" y="40">Hallazgo Lingüístico: Confusión Tipográfica &#x27;31/ATLAS&#x27; vs. Designación &#x27;3I/ATLAS&#x27;</text>
+<text class="subtitle" x="32" y="62">La confusión visual entre &#x27;I&#x27; (Interestelar) y &#x27;1&#x27; es un rasgo dominante en las noticias falsas del cometa.</text>
+<text class="label" x="32" y="102">Noticias Verificadas / Verdaderas (n = 96)</text>
+<rect x="32.0" y="114" width="715.6" height="40" fill="#22c55e" />
+<text class="val" x="389.8" y="139" text-anchor="middle">75 (78.1%)</text>
+<rect x="32" y="166" width="11" height="11" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="47" y="176">Usa solo &#x27;3I/ATLAS&#x27; (Oficial): 75</text>
+<rect x="747.6" y="114" width="19.1" height="40" fill="#ef4444" />
+<rect x="264" y="166" width="11" height="11" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="279" y="176">Usa solo &#x27;31/ATLAS&#x27; (Errata): 2</text>
+<rect x="766.7" y="114" width="95.4" height="40" fill="#38bdf8" />
+<text class="val" x="814.4" y="139" text-anchor="middle">10 (10.4%)</text>
+<rect x="496" y="166" width="11" height="11" rx="2" fill="#38bdf8" />
+<text class="muted" style="font-size:11px" x="511" y="176">Ambas (refut./aclar.): 10</text>
+<rect x="862.1" y="114" width="85.9" height="40" fill="#64748b" />
+<text class="val" x="905.1" y="139" text-anchor="middle">9 (9.4%)</text>
+<rect x="728" y="166" width="11" height="11" rx="2" fill="#64748b" />
+<text class="muted" style="font-size:11px" x="743" y="176">Referencia genérica: 9</text>
+<text class="label" x="32" y="214">Noticias Falsas / Desinformación (n = 96)</text>
+<rect x="32.0" y="226" width="171.8" height="40" fill="#22c55e" />
+<text class="val" x="117.9" y="251" text-anchor="middle">18 (18.8%)</text>
+<rect x="32" y="278" width="11" height="11" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="47" y="288">Usa solo &#x27;3I/ATLAS&#x27; (Oficial): 18</text>
+<rect x="203.8" y="226" width="687.0" height="40" fill="#ef4444" />
+<text class="val" x="547.2" y="251" text-anchor="middle">72 (75.0%)</text>
+<rect x="264" y="278" width="11" height="11" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="279" y="288">Usa solo &#x27;31/ATLAS&#x27; (Errata): 72</text>
+<rect x="890.8" y="226" width="28.6" height="40" fill="#38bdf8" />
+<rect x="496" y="278" width="11" height="11" rx="2" fill="#38bdf8" />
+<text class="muted" style="font-size:11px" x="511" y="288">Ambas (refut./aclar.): 3</text>
+<rect x="919.4" y="226" width="28.6" height="40" fill="#64748b" />
+<rect x="728" y="278" width="11" height="11" rx="2" fill="#64748b" />
+<text class="muted" style="font-size:11px" x="743" y="288">Referencia genérica: 3</text>
+<rect class="card" x="32" y="330" width="916" height="72" rx="8" />
+<text class="label" x="48" y="356">Contraste clave: &#x27;31/ATLAS&#x27; aparece en 75/96 bulos (78.1%) frente a 12/96 notas verdaderas (12.5%).</text>
+<text class="muted" x="48" y="380">Nota: Las notas verdaderas que mencionan &#x27;31/ATLAS&#x27; lo hacen explícitamente para corregir el error o refutar bulos (ejes 5 y 6).</text>
+</svg>

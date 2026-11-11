@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 450" width="980" height="450" role="img" aria-label="Paradoja del Corpus: Discurso Comunitario vs. Resultado en Urna">
+<style>
+  .bg { fill: #0f172a; }
+  .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+  .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .subtitle { font: 400 13px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .label { font: 600 13px 'Segoe UI', system-ui, sans-serif; fill: #e2e8f0; }
+  .muted { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .val { font: 700 12px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .axis { stroke: #475569; stroke-width: 1; }
+  .grid { stroke: #334155; stroke-width: 1; stroke-dasharray: 3 3; }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="450" rx="12" />
+<text class="title" x="32" y="40">Paradoja del Corpus: Discurso Comunitario vs. Resultado en Urna</text>
+<text class="subtitle" x="32" y="62">Por sesgo de exclusión (53.6% sin permiso), la postura minoritaria en comentarios gana la votación efectiva.</text>
+<text class="label" x="32" y="94">1. Opinión en Comentarios (N = 1,500)</text>
+<rect x="32.0" y="106" width="420.7" height="38" fill="#ef4444" />
+<text class="val" x="242.4" y="130" text-anchor="middle">45.9%</text>
+<rect x="32" y="154" width="11" height="11" rx="2" fill="#ef4444" />
+<text class="muted" x="48" y="164">Negativo (contra + queja): 689 (45.9%)</text>
+<rect x="452.7" y="106" width="335.9" height="38" fill="#64748b" />
+<text class="val" x="620.7" y="130" text-anchor="middle">36.7%</text>
+<rect x="342" y="154" width="11" height="11" rx="2" fill="#64748b" />
+<text class="muted" x="358" y="164">Neutro (regla + duda): 550 (36.7%)</text>
+<rect x="788.6" y="106" width="159.4" height="38" fill="#22c55e" />
+<text class="val" x="868.3" y="130" text-anchor="middle">17.4%</text>
+<rect x="652" y="154" width="11" height="11" rx="2" fill="#22c55e" />
+<text class="muted" x="668" y="164">Positivo (restringir): 261 (17.4%)</text>
+<text class="label" x="32" y="206">2. Registro en Urna Total (N = 1,500)</text>
+<rect x="32.0" y="218" width="491.0" height="38" fill="#f59e0b" />
+<text class="val" x="277.5" y="242" text-anchor="middle">53.6%</text>
+<rect x="32" y="266" width="11" height="11" rx="2" fill="#f59e0b" />
+<text class="muted" x="48" y="276">Sin permiso: 804 (53.6%)</text>
+<rect x="523.0" y="218" width="156.9" height="38" fill="#475569" />
+<text class="val" x="601.4" y="242" text-anchor="middle">17.1%</text>
+<rect x="264" y="266" width="11" height="11" rx="2" fill="#475569" />
+<text class="muted" x="280" y="276">Abstención: 257 (17.1%)</text>
+<rect x="679.9" y="218" width="119.7" height="38" fill="#ef4444" />
+<text class="val" x="739.8" y="242" text-anchor="middle">13.1%</text>
+<rect x="496" y="266" width="11" height="11" rx="2" fill="#ef4444" />
+<text class="muted" x="512" y="276">Abrir voto: 196 (13.1%)</text>
+<rect x="799.6" y="218" width="148.4" height="38" fill="#22c55e" />
+<text class="val" x="873.8" y="242" text-anchor="middle">16.2%</text>
+<rect x="728" y="266" width="11" height="11" rx="2" fill="#22c55e" />
+<text class="muted" x="744" y="276">Restringir: 243 (16.2%)</text>
+<text class="label" x="32" y="318">3. Voto Efectivo sin Abstención (n = 439)</text>
+<rect x="32.0" y="330" width="507.0" height="38" fill="#22c55e" />
+<text class="val" x="285.5" y="354" text-anchor="middle">55.4%</text>
+<rect x="32" y="378" width="11" height="11" rx="2" fill="#22c55e" />
+<text class="muted" x="48" y="388">A favor de restringir: 243 (55.4%)</text>
+<rect x="539.0" y="330" width="409.0" height="38" fill="#ef4444" />
+<text class="val" x="743.5" y="354" text-anchor="middle">44.6%</text>
+<rect x="342" y="378" width="11" height="11" rx="2" fill="#ef4444" />
+<text class="muted" x="358" y="388">Abrir voto a todos: 196 (44.6%)</text>
+<text class="muted" x="32" y="426">Fuente: comentarios_no_todos_pueden_votar.csv (N=1,500) | Elaboración: Corpus - Votos</text>
+</svg>

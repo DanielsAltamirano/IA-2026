@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 450" width="980" height="450" role="img" aria-label="Vocabulario Discriminante por TF-IDF: Evidencia Científica vs. Retórica Viral">
+<style>
+  .bg { fill: #0f172a; }
+  .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+  .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .subtitle { font: 400 13px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .label { font: 600 13px 'Segoe UI', system-ui, sans-serif; fill: #e2e8f0; }
+  .muted { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .val { font: 700 12px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .axis { stroke: #475569; stroke-width: 1; }
+  .grid { stroke: #334155; stroke-width: 1; stroke-dasharray: 3 3; }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="450" rx="12" />
+<text class="title" x="32" y="40">Vocabulario Discriminante por TF-IDF: Evidencia Científica vs. Retórica Viral</text>
+<text class="subtitle" x="32" y="62">Términos (unigramas y bigramas) con mayor peso diferencial entre noticias verificadas y desinformación.</text>
+<rect class="card" x="32" y="84" width="446" height="318" rx="8" />
+<text class="label" x="48" y="112">Característicos de Noticias Verdaderas (+TF-IDF)</text>
+<text class="muted" x="48" y="146">3i_atlas</text>
+<rect x="222" y="135" width="175.0" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="146" text-anchor="end">+0.057</text>
+<text class="muted" x="48" y="172">interestelar</text>
+<rect x="222" y="161" width="89.2" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="172" text-anchor="end">+0.029</text>
+<text class="muted" x="48" y="198">ni</text>
+<rect x="222" y="187" width="66.6" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="198" text-anchor="end">+0.021</text>
+<text class="muted" x="48" y="224">kilómetros</text>
+<rect x="222" y="213" width="62.9" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="224" text-anchor="end">+0.020</text>
+<text class="muted" x="48" y="250">virales</text>
+<rect x="222" y="239" width="60.7" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="250" text-anchor="end">+0.020</text>
+<text class="muted" x="48" y="276">sin</text>
+<rect x="222" y="265" width="55.1" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="276" text-anchor="end">+0.018</text>
+<text class="muted" x="48" y="302">cometas</text>
+<rect x="222" y="291" width="54.2" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="302" text-anchor="end">+0.018</text>
+<text class="muted" x="48" y="328">2025</text>
+<rect x="222" y="317" width="54.2" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="328" text-anchor="end">+0.018</text>
+<text class="muted" x="48" y="354">millones kilómetros</text>
+<rect x="222" y="343" width="51.1" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="354" text-anchor="end">+0.017</text>
+<text class="muted" x="48" y="380">millones</text>
+<rect x="222" y="369" width="50.8" height="14" rx="2" fill="#22c55e" />
+<text class="val" style="font-size:11px" x="462" y="380" text-anchor="end">+0.016</text>
+<rect class="card" x="502" y="84" width="446" height="318" rx="8" />
+<text class="label" x="518" y="112">Característicos de Noticias Falsas (+TF-IDF)</text>
+<text class="muted" x="518" y="146">31_atlas</text>
+<rect x="692" y="135" width="175.0" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="146" text-anchor="end">+0.109</text>
+<text class="muted" x="518" y="172">cometa 31_atlas</text>
+<rect x="692" y="161" width="85.1" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="172" text-anchor="end">+0.053</text>
+<text class="muted" x="518" y="198">objeto 31_atlas</text>
+<rect x="692" y="187" width="39.2" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="198" text-anchor="end">+0.024</text>
+<text class="muted" x="518" y="224">antes</text>
+<rect x="692" y="213" width="34.7" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="224" text-anchor="end">+0.022</text>
+<text class="muted" x="518" y="250">objeto</text>
+<rect x="692" y="239" width="33.0" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="250" text-anchor="end">+0.021</text>
+<text class="muted" x="518" y="276">habrían</text>
+<rect x="692" y="265" width="31.8" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="276" text-anchor="end">+0.020</text>
+<text class="muted" x="518" y="302">cometa</text>
+<rect x="692" y="291" width="26.5" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="302" text-anchor="end">+0.017</text>
+<text class="muted" x="518" y="328">días</text>
+<rect x="692" y="317" width="26.1" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="328" text-anchor="end">+0.016</text>
+<text class="muted" x="518" y="354">visitante 31_atlas</text>
+<rect x="692" y="343" width="25.1" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="354" text-anchor="end">+0.016</text>
+<text class="muted" x="518" y="380">estela</text>
+<rect x="692" y="369" width="24.8" height="14" rx="2" fill="#ef4444" />
+<text class="val" style="font-size:11px" x="932" y="380" text-anchor="end">+0.015</text>
+<text class="muted" x="32" y="426">Nota: Se preservaron negaciones (&#x27;no&#x27;, &#x27;sin&#x27;, &#x27;falso&#x27;) y tokens atómicos (&#x27;3i_atlas&#x27;, &#x27;31_atlas&#x27;, &#x27;km_s&#x27;) en tokens_contenido.</text>
+</svg>

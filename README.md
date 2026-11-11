@@ -28,6 +28,18 @@ IA-2026/
 ├── Unidad 2/                          # Modelos de Clasificación y Redes Neuronales
 │   ├── Actividades/
 │   │   └── actividad_arboles_de_decision.md # Árboles de decisión vs Perceptrón Multicapa
+│   ├── Corpus - Votos/                # Corpus NLP y argumentación ("¿Quién debe votar?")
+│   │   ├── comentarios_no_todos_pueden_votar.csv
+│   │   ├── src/
+│   │   ├── corpus/
+│   │   ├── presentacion/
+│   │   └── README.md
+│   ├── Corpus -Atlas31/               # Corpus de debate 3I/ATLAS ("31/ATLAS"): ciencia vs. bulos
+│   │   ├── noticias_3i_atlas.csv
+│   │   ├── src/
+│   │   ├── corpus/
+│   │   ├── presentacion/
+│   │   └── README.md
 │   ├── Perceptron/                    # MLP implementado en lenguaje C (Problema XOR)
 │   │   ├── percep.c
 │   │   ├── percep.exe
@@ -68,6 +80,8 @@ IA-2026/
 
 ### 🔹 [Unidad 2](./Unidad%202) — Árboles de Decisión y Redes Neuronales
 - **[Actividad: Árboles de Decisión](./Unidad%202/Actividades/actividad_arboles_de_decision.md):** Comparativa entre modelos basados en reglas lógicas y redes neuronales densas (pesos, sesgos y retropropagación). Aplicación a casos reales: fraudes bancarios, deserción escolar, triage médico y crédito bancario.
+- **[Corpus - Votos ("¿Quién debe votar?")](./Unidad%202/Corpus%20-%20Votos):** Construcción de un corpus lingüístico-argumentativo sobre 1,500 comentarios, análisis TF-IDF/KWIC, auditoría de sesgo de exclusión y anomalías, comparativa `Árbol vs. MLP` con `GroupKFold`, y presentación interactiva para clase.
+- **[Corpus -Atlas31 (Cometa 3I/ATLAS vs. Desinformación)](./Unidad%202/Corpus%20-Atlas31):** Corpus equilibrado de 192 noticias únicas (96 verificadas vs. 96 falsas) en 6 ejes dialécticos y 24 narrativas sobre el cometa detectado el 1 de julio de 2025 en Río Hurtado, Chile; hallazgo tipográfico `3I/ATLAS` vs. `'31/ATLAS'`, TF-IDF/KWIC, evaluación `Árbol vs. MLP` con `StratifiedGroupKFold` (`87.5%` OOF), reporte de debate y presentación HTML con quiz en vivo.
 - **[Perceptrón Multicapa en C](./Unidad%202/Perceptron):** Implementación desde cero de una red neuronal 2-2-1 con activación sigmoidal y Backpropagation para resolver la compuerta lógica no lineal XOR.
 - **[Pygame MLP](./Unidad%202/Pygame%20MLP):** Videojuego interactivo en Pygame que registra telemetría de salto en `datos_mlp.csv` y permite alternar a un modo autónomo controlado por un `MLPClassifier` de Scikit-Learn.
 

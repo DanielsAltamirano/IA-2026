@@ -1,0 +1,45 @@
+﻿plantilla_id,plantilla_base,categoria,sentimiento,postura_debate,eje_argumentativo,frecuencia,porcentaje_corpus,puede_votar_1,puede_votar_0,verificada_1,mediana_dias_cuenta,voto_a_favor_de_restringir,voto_abrir_voto_a_todos,voto_abstencion,voto_sin_permiso
+P01,quiero votar y la plataforma me bloquea,queja,negativo,afectado_critico,friccion_y_opacidad,46,3.07,0,46,0,12.0,0,0,0,46
+P02,soy alumno y aun asi no puedo emitir voto,queja,negativo,afectado_critico,pertenencia_estudiantil,46,3.07,0,46,0,9.0,0,0,0,46
+P03,todos los alumnos deberían poder votar,en_contra_restriccion,negativo,abrir_voto,legitimidad_democratica,46,3.07,30,16,28,337.0,0,24,6,16
+P04,me sale error 403 al intentar votar,queja,negativo,afectado_critico,friccion_y_opacidad,45,3.0,0,45,0,10,0,0,0,45
+P05,aparece el mensaje: no tienes permiso para votar,queja,negativo,afectado_critico,friccion_y_opacidad,44,2.93,0,44,0,10.0,0,0,0,44
+P06,si eres sospechoso de bot no te dejan votar,explica_regla,neutro,informativo_regla,seguridad_antibots,44,2.93,23,21,18,237.0,9,4,10,21
+P07,llevo poco tiempo registrado y no me deja votar,queja,negativo,afectado_critico,antiguedad_minima,42,2.8,0,42,0,10.0,0,0,0,42
+P08,para votar necesitas más de 30 días de antigüedad,explica_regla,neutro,informativo_regla,antiguedad_minima,42,2.8,21,21,19,191.5,4,8,9,21
+P09,si no todos pueden votar la encuesta no es válida,queja,negativo,afectado_critico,legitimidad_democratica,41,2.73,0,41,0,12,0,0,0,41
+P10,dice que mi cuenta no tiene permiso para votar,queja,negativo,afectado_critico,friccion_y_opacidad,40,2.67,0,40,0,8.5,0,0,0,40
+P11,sin filtro de voto gana quien tenga más bots,a_favor_restriccion,positivo,restringir_voto,seguridad_antibots,40,2.67,36,4,29,778.5,27,0,9,4
+P12,excluir gente del voto es antidemocrático,en_contra_restriccion,negativo,abrir_voto,legitimidad_democratica,39,2.6,21,18,17,250,0,17,4,18
+P13,intenté votar tres veces y me rechaza,queja,negativo,afectado_critico,friccion_y_opacidad,38,2.53,0,38,0,10.5,0,0,0,38
+P14,la regla de no todos pueden votar discrimina,en_contra_restriccion,negativo,abrir_voto,legitimidad_democratica,38,2.53,30,8,24,727.0,0,25,5,8
+P15,no es justo que no todos puedan votar,queja,negativo,afectado_critico,legitimidad_democratica,38,2.53,0,38,0,11.0,0,0,0,38
+P16,solo alumnos activos del semestre pueden votar,explica_regla,neutro,informativo_regla,verificacion_identidad,38,2.53,22,16,15,653.0,5,4,13,16
+P17,por qué no todos pueden votar en esta encuesta,queja,negativo,afectado_critico,friccion_y_opacidad,37,2.47,0,37,0,9,0,0,0,37
+P18,abrir el voto a todos haría más legítima la encuesta,en_contra_restriccion,negativo,abrir_voto,legitimidad_democratica,36,2.4,26,10,21,637.0,0,20,6,10
+P19,la restricción de voto protege el resultado,a_favor_restriccion,positivo,restringir_voto,integridad_y_reglas,35,2.33,31,4,24,742,23,0,8,4
+P20,moderación bloquea votos de cuentas recién creadas,explica_regla,neutro,informativo_regla,antiguedad_minima,35,2.33,22,13,16,496,4,5,13,13
+P21,limitar el voto es necesario en este foro,a_favor_restriccion,positivo,restringir_voto,integridad_y_reglas,34,2.27,32,2,26,805.0,22,0,10,2
+P22,está bien que no todos puedan votar así evitan bots,a_favor_restriccion,positivo,restringir_voto,seguridad_antibots,33,2.2,22,11,17,570,16,0,6,11
+P23,mejor pocos votos reales que mil votos falsos,a_favor_restriccion,positivo,restringir_voto,seguridad_antibots,33,2.2,30,3,25,783,20,0,10,3
+P24,quitar la restricción ya,en_contra_restriccion,negativo,abrir_voto,legitimidad_democratica,33,2.2,18,15,14,416,0,13,5,15
+P25,quién sí puede votar entonces,neutro_pregunta,neutro,consulta_operativa,friccion_y_opacidad,33,2.2,18,15,9,286,8,2,8,15
+P26,solo cuentas verificadas pueden votar,explica_regla,neutro,informativo_regla,verificacion_identidad,32,2.13,20,12,15,609.5,7,5,8,12
+P27,staff y alumnos verificados sí pueden votar,explica_regla,neutro,informativo_regla,verificacion_identidad,32,2.13,17,15,15,322.5,7,3,7,15
+P28,concuerdo: no todos deben poder votar aquí,a_favor_restriccion,positivo,restringir_voto,integridad_y_reglas,31,2.07,27,4,21,630,20,0,7,4
+P29,hay que tener correo institucional para votar,explica_regla,neutro,informativo_regla,verificacion_identidad,31,2.07,14,17,12,21,7,3,4,17
+P30,sin verificación de identidad no hay voto,explica_regla,neutro,informativo_regla,verificacion_identidad,31,2.07,15,16,13,29,2,2,11,16
+P31,las cuentas nuevas no pueden votar por seguridad,explica_regla,neutro,informativo_regla,antiguedad_minima,30,2.0,16,14,14,165.5,4,6,6,14
+P32,yo pago inscripción y no puedo votar absurdo,en_contra_restriccion,negativo,abrir_voto,pertenencia_estudiantil,30,2.0,20,10,15,648.5,0,18,2,10
+P33,alguien sabe por qué no todos pueden votar,neutro_pregunta,neutro,consulta_operativa,friccion_y_opacidad,29,1.93,17,12,10,483,2,3,12,12
+P34,el reglamento dice: no todos pueden votar,explica_regla,neutro,informativo_regla,integridad_y_reglas,29,1.93,16,13,13,229,2,2,12,13
+P35,apoyo que solo voten cuentas verificadas,a_favor_restriccion,positivo,restringir_voto,verificacion_identidad,28,1.87,26,2,23,677.0,18,0,8,2
+P36,qué requisitos hay para poder votar,neutro_pregunta,neutro,consulta_operativa,friccion_y_opacidad,28,1.87,14,14,13,98.5,5,2,7,14
+P37,si dejan votar a cualquiera manipulan la encuesta,a_favor_restriccion,positivo,restringir_voto,seguridad_antibots,27,1.8,24,3,18,823,19,0,5,3
+P38,puedo recuperar el permiso de voto,neutro_pregunta,neutro,consulta_operativa,friccion_y_opacidad,26,1.73,17,9,11,646.0,4,6,7,9
+P39,esto silencia a los de nuevo ingreso,en_contra_restriccion,negativo,abrir_voto,pertenencia_estudiantil,25,1.67,13,12,12,93,0,7,6,12
+P40,si no todos pueden votar para qué preguntan,en_contra_restriccion,negativo,abrir_voto,legitimidad_democratica,25,1.67,7,18,7,12,0,5,2,18
+P41,cuántos días de cuenta necesito para votar,neutro_pregunta,neutro,consulta_operativa,antiguedad_minima,23,1.53,12,11,12,32,1,3,8,11
+P42,dónde veo si mi cuenta puede votar,neutro_pregunta,neutro,consulta_operativa,friccion_y_opacidad,23,1.53,15,8,13,682,3,6,6,8
+P43,el botón de votar está gris qué significa,neutro_pregunta,neutro,consulta_operativa,friccion_y_opacidad,23,1.53,13,10,11,198,1,2,10,10
+P44,hay una lista de quiénes sí votan,neutro_pregunta,neutro,consulta_operativa,friccion_y_opacidad,21,1.4,11,10,10,26,3,1,7,10

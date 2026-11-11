@@ -1,0 +1,1599 @@
+{
+  "resumen_general": {
+    "total_documentos": 192,
+    "documentos_verdaderos": 96,
+    "documentos_falsos": 96,
+    "casos_narrativos": 24,
+    "ejes_debate": 6,
+    "titulos_unicos": 192,
+    "textos_unicos": 192,
+    "total_tokens_limpios": 8669,
+    "vocabulario_unico_total": 2678,
+    "vocabulario_unico_contenido": 2606,
+    "type_token_ratio_global": 0.3089,
+    "ttr_verdadera": 0.356,
+    "ttr_falsa": 0.3844,
+    "longitud_media_palabras": 45.15
+  },
+  "distribuciones": {
+    "veracidad": {
+      "verdadera": 96,
+      "falsa": 96
+    },
+    "eje_debate": {
+      "naturaleza_y_quimica": 32,
+      "orbita_impacto_y_seguridad": 32,
+      "transparencia_e_imagenes": 32,
+      "ciencia_seti_vs_deepfakes": 32,
+      "descubrimiento_nomenclatura_3I_vs_31": 32,
+      "verificacion_y_retorica_mediatica": 32
+    },
+    "formato": {
+      "nota_cientifica": 32,
+      "video_viral_guion": 29,
+      "post_redes": 28,
+      "fact_check": 27,
+      "articulo_clickbait": 23,
+      "hilo_divulgacion": 14,
+      "recurso_educativo": 14,
+      "comunicado_oficial": 9,
+      "blog_especulativo": 9,
+      "cadena_mensajeria": 7
+    },
+    "nomenclatura_detectada": {
+      "solo_3I": 93,
+      "solo_31": 74,
+      "ambas_3I_y_31": 13,
+      "solo_referencia_generica": 12
+    }
+  },
+  "cruces_debate": {
+    "nomenclatura_vs_veracidad": {
+      "ambas_3I_y_31": {
+        "falsa": 3,
+        "verdadera": 10
+      },
+      "solo_31": {
+        "falsa": 72,
+        "verdadera": 2
+      },
+      "solo_3I": {
+        "falsa": 18,
+        "verdadera": 75
+      },
+      "solo_referencia_generica": {
+        "falsa": 3,
+        "verdadera": 9
+      }
+    },
+    "usa_31_vs_veracidad": {
+      "0": {
+        "falsa": 21,
+        "verdadera": 84
+      },
+      "1": {
+        "falsa": 75,
+        "verdadera": 12
+      }
+    },
+    "usa_31_por_eje": {
+      "0": {
+        "ciencia_seti_vs_deepfakes": 21,
+        "descubrimiento_nomenclatura_3I_vs_31": 13,
+        "naturaleza_y_quimica": 21,
+        "orbita_impacto_y_seguridad": 18,
+        "transparencia_e_imagenes": 20,
+        "verificacion_y_retorica_mediatica": 12
+      },
+      "1": {
+        "ciencia_seti_vs_deepfakes": 11,
+        "descubrimiento_nomenclatura_3I_vs_31": 19,
+        "naturaleza_y_quimica": 11,
+        "orbita_impacto_y_seguridad": 14,
+        "transparencia_e_imagenes": 12,
+        "verificacion_y_retorica_mediatica": 20
+      }
+    },
+    "indicadores_retoricos_por_veracidad": {
+      "falsa": {
+        "pct_usa_variante_31": 78.1,
+        "pct_usa_variante_3i": 21.9,
+        "pct_dato_cuantitativo": 0.0,
+        "pct_con_evidencia_cientifica": 11.5,
+        "pct_con_refutacion": 1.0,
+        "pct_con_clickbait": 38.5,
+        "pct_con_exclamaciones": 17.7,
+        "pct_con_mayusculas_enfaticas": 8.3,
+        "longitud_media_palabras": 42.84
+      },
+      "verdadera": {
+        "pct_usa_variante_31": 12.5,
+        "pct_usa_variante_3i": 88.5,
+        "pct_dato_cuantitativo": 14.6,
+        "pct_con_evidencia_cientifica": 29.2,
+        "pct_con_refutacion": 25.0,
+        "pct_con_clickbait": 14.6,
+        "pct_con_exclamaciones": 0.0,
+        "pct_con_mayusculas_enfaticas": 1.0,
+        "longitud_media_palabras": 47.46
+      }
+    },
+    "casos_dificiles": {
+      "factchecks_que_citan_bulo": 14,
+      "bulos_sobrios_sin_alarma": 75
+    },
+    "evolucion_mensual": {
+      "falsa": {
+        "2025-07": 6,
+        "2025-08": 7,
+        "2025-09": 9,
+        "2025-10": 24,
+        "2025-11": 27,
+        "2025-12": 20,
+        "2026-01": 3,
+        "2026-02": 0
+      },
+      "verdadera": {
+        "2025-07": 8,
+        "2025-08": 5,
+        "2025-09": 4,
+        "2025-10": 19,
+        "2025-11": 28,
+        "2025-12": 19,
+        "2026-01": 9,
+        "2026-02": 4
+      }
+    }
+  },
+  "lexico": {
+    "top_20_unigramas_verdadera": [
+      {
+        "palabra": "3i_atlas",
+        "frecuencia": 117
+      },
+      {
+        "palabra": "cometa",
+        "frecuencia": 42
+      },
+      {
+        "palabra": "interestelar",
+        "frecuencia": 26
+      },
+      {
+        "palabra": "no",
+        "frecuencia": 23
+      },
+      {
+        "palabra": "solar",
+        "frecuencia": 20
+      },
+      {
+        "palabra": "2025",
+        "frecuencia": 19
+      },
+      {
+        "palabra": "desde",
+        "frecuencia": 19
+      },
+      {
+        "palabra": "sin",
+        "frecuencia": 19
+      },
+      {
+        "palabra": "31_atlas",
+        "frecuencia": 18
+      },
+      {
+        "palabra": "1",
+        "frecuencia": 17
+      },
+      {
+        "palabra": "ni",
+        "frecuencia": 16
+      },
+      {
+        "palabra": "millones",
+        "frecuencia": 14
+      },
+      {
+        "palabra": "kilómetros",
+        "frecuencia": 14
+      },
+      {
+        "palabra": "tierra",
+        "frecuencia": 14
+      },
+      {
+        "palabra": "chile",
+        "frecuencia": 12
+      },
+      {
+        "palabra": "nasa",
+        "frecuencia": 12
+      },
+      {
+        "palabra": "sol",
+        "frecuencia": 11
+      },
+      {
+        "palabra": "polvo",
+        "frecuencia": 11
+      },
+      {
+        "palabra": "telescopios",
+        "frecuencia": 11
+      },
+      {
+        "palabra": "virales",
+        "frecuencia": 11
+      }
+    ],
+    "top_20_unigramas_falsa": [
+      {
+        "palabra": "31_atlas",
+        "frecuencia": 136
+      },
+      {
+        "palabra": "cometa",
+        "frecuencia": 54
+      },
+      {
+        "palabra": "3i_atlas",
+        "frecuencia": 37
+      },
+      {
+        "palabra": "objeto",
+        "frecuencia": 22
+      },
+      {
+        "palabra": "antes",
+        "frecuencia": 16
+      },
+      {
+        "palabra": "chile",
+        "frecuencia": 16
+      },
+      {
+        "palabra": "no",
+        "frecuencia": 14
+      },
+      {
+        "palabra": "desde",
+        "frecuencia": 13
+      },
+      {
+        "palabra": "durante",
+        "frecuencia": 13
+      },
+      {
+        "palabra": "solar",
+        "frecuencia": 11
+      },
+      {
+        "palabra": "espacial",
+        "frecuencia": 11
+      },
+      {
+        "palabra": "habrían",
+        "frecuencia": 10
+      },
+      {
+        "palabra": "julio",
+        "frecuencia": 10
+      },
+      {
+        "palabra": "diciembre",
+        "frecuencia": 10
+      },
+      {
+        "palabra": "nasa",
+        "frecuencia": 10
+      },
+      {
+        "palabra": "visitante",
+        "frecuencia": 10
+      },
+      {
+        "palabra": "sistema",
+        "frecuencia": 9
+      },
+      {
+        "palabra": "nave",
+        "frecuencia": 8
+      },
+      {
+        "palabra": "hacia",
+        "frecuencia": 8
+      },
+      {
+        "palabra": "telescopio",
+        "frecuencia": 8
+      }
+    ],
+    "top_15_bigramas_verdadera": [
+      {
+        "ngrama": "cometa 3i_atlas",
+        "frecuencia": 10
+      },
+      {
+        "ngrama": "millones kilómetros",
+        "frecuencia": 10
+      },
+      {
+        "ngrama": "río hurtado",
+        "frecuencia": 10
+      },
+      {
+        "ngrama": "cometa interestelar",
+        "frecuencia": 8
+      },
+      {
+        "ngrama": "green bank",
+        "frecuencia": 8
+      },
+      {
+        "ngrama": "1 julio",
+        "frecuencia": 7
+      },
+      {
+        "ngrama": "julio 2025",
+        "frecuencia": 7
+      },
+      {
+        "ngrama": "sistema solar",
+        "frecuencia": 6
+      },
+      {
+        "ngrama": "cometa 31_atlas",
+        "frecuencia": 6
+      },
+      {
+        "ngrama": "dióxido carbono",
+        "frecuencia": 5
+      },
+      {
+        "ngrama": "1 8",
+        "frecuencia": 5
+      },
+      {
+        "ngrama": "interestelar 3i_atlas",
+        "frecuencia": 4
+      },
+      {
+        "ngrama": "270 millones",
+        "frecuencia": 4
+      },
+      {
+        "ngrama": "8 ua",
+        "frecuencia": 4
+      },
+      {
+        "ngrama": "defensa planetaria",
+        "frecuencia": 4
+      }
+    ],
+    "top_15_bigramas_falsa": [
+      {
+        "ngrama": "cometa 31_atlas",
+        "frecuencia": 44
+      },
+      {
+        "ngrama": "objeto 31_atlas",
+        "frecuencia": 15
+      },
+      {
+        "ngrama": "río hurtado",
+        "frecuencia": 7
+      },
+      {
+        "ngrama": "visitante 31_atlas",
+        "frecuencia": 7
+      },
+      {
+        "ngrama": "sistema solar",
+        "frecuencia": 6
+      },
+      {
+        "ngrama": "1 julio",
+        "frecuencia": 5
+      },
+      {
+        "ngrama": "julio chile",
+        "frecuencia": 5
+      },
+      {
+        "ngrama": "cerca marte",
+        "frecuencia": 4
+      },
+      {
+        "ngrama": "estación espacial",
+        "frecuencia": 4
+      },
+      {
+        "ngrama": "31_atlas no",
+        "frecuencia": 3
+      },
+      {
+        "ngrama": "agencia espacial",
+        "frecuencia": 3
+      },
+      {
+        "ngrama": "31_atlas habría",
+        "frecuencia": 3
+      },
+      {
+        "ngrama": "31_atlas antes",
+        "frecuencia": 3
+      },
+      {
+        "ngrama": "paso cercano",
+        "frecuencia": 3
+      },
+      {
+        "ngrama": "james webb",
+        "frecuencia": 3
+      }
+    ],
+    "tfidf_por_veracidad": {
+      "falsa": [
+        {
+          "termino": "31_atlas",
+          "tfidf_medio": 0.1236
+        },
+        {
+          "termino": "cometa 31_atlas",
+          "tfidf_medio": 0.0604
+        },
+        {
+          "termino": "cometa",
+          "tfidf_medio": 0.0528
+        },
+        {
+          "termino": "objeto",
+          "tfidf_medio": 0.0311
+        },
+        {
+          "termino": "3i_atlas",
+          "tfidf_medio": 0.0302
+        },
+        {
+          "termino": "antes",
+          "tfidf_medio": 0.0264
+        },
+        {
+          "termino": "objeto 31_atlas",
+          "tfidf_medio": 0.0257
+        },
+        {
+          "termino": "chile",
+          "tfidf_medio": 0.0239
+        },
+        {
+          "termino": "habrían",
+          "tfidf_medio": 0.0198
+        },
+        {
+          "termino": "durante",
+          "tfidf_medio": 0.0197
+        }
+      ],
+      "verdadera": [
+        {
+          "termino": "3i_atlas",
+          "tfidf_medio": 0.0867
+        },
+        {
+          "termino": "cometa",
+          "tfidf_medio": 0.0363
+        },
+        {
+          "termino": "interestelar",
+          "tfidf_medio": 0.0352
+        },
+        {
+          "termino": "no",
+          "tfidf_medio": 0.028
+        },
+        {
+          "termino": "solar",
+          "tfidf_medio": 0.0273
+        },
+        {
+          "termino": "2025",
+          "tfidf_medio": 0.0271
+        },
+        {
+          "termino": "sin",
+          "tfidf_medio": 0.0268
+        },
+        {
+          "termino": "ni",
+          "tfidf_medio": 0.0248
+        },
+        {
+          "termino": "desde",
+          "tfidf_medio": 0.0247
+        },
+        {
+          "termino": "kilómetros",
+          "tfidf_medio": 0.0221
+        }
+      ]
+    },
+    "terminos_diferenciales_tfidf": {
+      "distintivos_verdadera": [
+        {
+          "termino": "3i_atlas",
+          "tfidf_verdadera": 0.0867,
+          "tfidf_falsa": 0.0302,
+          "diferencia": 0.0565
+        },
+        {
+          "termino": "interestelar",
+          "tfidf_verdadera": 0.0352,
+          "tfidf_falsa": 0.0064,
+          "diferencia": 0.0288
+        },
+        {
+          "termino": "ni",
+          "tfidf_verdadera": 0.0248,
+          "tfidf_falsa": 0.0033,
+          "diferencia": 0.0215
+        },
+        {
+          "termino": "kilómetros",
+          "tfidf_verdadera": 0.0221,
+          "tfidf_falsa": 0.0018,
+          "diferencia": 0.0203
+        },
+        {
+          "termino": "virales",
+          "tfidf_verdadera": 0.0196,
+          "tfidf_falsa": 0.0,
+          "diferencia": 0.0196
+        },
+        {
+          "termino": "sin",
+          "tfidf_verdadera": 0.0268,
+          "tfidf_falsa": 0.0091,
+          "diferencia": 0.0178
+        },
+        {
+          "termino": "cometas",
+          "tfidf_verdadera": 0.0175,
+          "tfidf_falsa": 0.0,
+          "diferencia": 0.0175
+        },
+        {
+          "termino": "2025",
+          "tfidf_verdadera": 0.0271,
+          "tfidf_falsa": 0.0096,
+          "diferencia": 0.0175
+        },
+        {
+          "termino": "millones kilómetros",
+          "tfidf_verdadera": 0.0165,
+          "tfidf_falsa": 0.0,
+          "diferencia": 0.0165
+        },
+        {
+          "termino": "millones",
+          "tfidf_verdadera": 0.0209,
+          "tfidf_falsa": 0.0045,
+          "diferencia": 0.0164
+        },
+        {
+          "termino": "cometa interestelar",
+          "tfidf_verdadera": 0.0146,
+          "tfidf_falsa": 0.0,
+          "diferencia": 0.0146
+        },
+        {
+          "termino": "cometa 3i_atlas",
+          "tfidf_verdadera": 0.0162,
+          "tfidf_falsa": 0.0016,
+          "diferencia": 0.0146
+        }
+      ],
+      "distintivos_falsa": [
+        {
+          "termino": "31_atlas",
+          "tfidf_verdadera": 0.0149,
+          "tfidf_falsa": 0.1236,
+          "diferencia": 0.1088
+        },
+        {
+          "termino": "cometa 31_atlas",
+          "tfidf_verdadera": 0.0075,
+          "tfidf_falsa": 0.0604,
+          "diferencia": 0.0529
+        },
+        {
+          "termino": "objeto 31_atlas",
+          "tfidf_verdadera": 0.0013,
+          "tfidf_falsa": 0.0257,
+          "diferencia": 0.0244
+        },
+        {
+          "termino": "antes",
+          "tfidf_verdadera": 0.0048,
+          "tfidf_falsa": 0.0264,
+          "diferencia": 0.0216
+        },
+        {
+          "termino": "objeto",
+          "tfidf_verdadera": 0.0106,
+          "tfidf_falsa": 0.0311,
+          "diferencia": 0.0205
+        },
+        {
+          "termino": "habrían",
+          "tfidf_verdadera": 0.0,
+          "tfidf_falsa": 0.0198,
+          "diferencia": 0.0198
+        },
+        {
+          "termino": "cometa",
+          "tfidf_verdadera": 0.0363,
+          "tfidf_falsa": 0.0528,
+          "diferencia": 0.0165
+        },
+        {
+          "termino": "días",
+          "tfidf_verdadera": 0.0,
+          "tfidf_falsa": 0.0162,
+          "diferencia": 0.0162
+        },
+        {
+          "termino": "visitante 31_atlas",
+          "tfidf_verdadera": 0.0,
+          "tfidf_falsa": 0.0156,
+          "diferencia": 0.0156
+        },
+        {
+          "termino": "estela",
+          "tfidf_verdadera": 0.0,
+          "tfidf_falsa": 0.0154,
+          "diferencia": 0.0154
+        },
+        {
+          "termino": "habría",
+          "tfidf_verdadera": 0.0022,
+          "tfidf_falsa": 0.0153,
+          "diferencia": 0.0131
+        },
+        {
+          "termino": "dentro",
+          "tfidf_verdadera": 0.0,
+          "tfidf_falsa": 0.0122,
+          "diferencia": 0.0122
+        }
+      ]
+    },
+    "tfidf_por_eje": {
+      "ciencia_seti_vs_deepfakes": [
+        {
+          "termino": "3i_atlas",
+          "tfidf_medio": 0.062
+        },
+        {
+          "termino": "31_atlas",
+          "tfidf_medio": 0.0583
+        },
+        {
+          "termino": "artificial",
+          "tfidf_medio": 0.0491
+        },
+        {
+          "termino": "green bank",
+          "tfidf_medio": 0.041
+        },
+        {
+          "termino": "green",
+          "tfidf_medio": 0.041
+        },
+        {
+          "termino": "bank",
+          "tfidf_medio": 0.041
+        },
+        {
+          "termino": "señales",
+          "tfidf_medio": 0.0353
+        },
+        {
+          "termino": "mediante",
+          "tfidf_medio": 0.0318
+        }
+      ],
+      "descubrimiento_nomenclatura_3I_vs_31": [
+        {
+          "termino": "31_atlas",
+          "tfidf_medio": 0.0837
+        },
+        {
+          "termino": "atlas",
+          "tfidf_medio": 0.0627
+        },
+        {
+          "termino": "cometa",
+          "tfidf_medio": 0.0622
+        },
+        {
+          "termino": "río",
+          "tfidf_medio": 0.0572
+        },
+        {
+          "termino": "hurtado",
+          "tfidf_medio": 0.0572
+        },
+        {
+          "termino": "río hurtado",
+          "tfidf_medio": 0.0572
+        },
+        {
+          "termino": "31",
+          "tfidf_medio": 0.0545
+        },
+        {
+          "termino": "julio",
+          "tfidf_medio": 0.0491
+        }
+      ],
+      "naturaleza_y_quimica": [
+        {
+          "termino": "3i_atlas",
+          "tfidf_medio": 0.0821
+        },
+        {
+          "termino": "31_atlas",
+          "tfidf_medio": 0.06
+        },
+        {
+          "termino": "polvo",
+          "tfidf_medio": 0.0457
+        },
+        {
+          "termino": "carbono",
+          "tfidf_medio": 0.0434
+        },
+        {
+          "termino": "sol",
+          "tfidf_medio": 0.043
+        },
+        {
+          "termino": "solar",
+          "tfidf_medio": 0.0422
+        },
+        {
+          "termino": "hielo",
+          "tfidf_medio": 0.0381
+        },
+        {
+          "termino": "desde",
+          "tfidf_medio": 0.0333
+        }
+      ],
+      "orbita_impacto_y_seguridad": [
+        {
+          "termino": "31_atlas",
+          "tfidf_medio": 0.0698
+        },
+        {
+          "termino": "cometa",
+          "tfidf_medio": 0.0606
+        },
+        {
+          "termino": "3i_atlas",
+          "tfidf_medio": 0.0586
+        },
+        {
+          "termino": "diciembre",
+          "tfidf_medio": 0.0563
+        },
+        {
+          "termino": "cometa 31_atlas",
+          "tfidf_medio": 0.0552
+        },
+        {
+          "termino": "tierra",
+          "tfidf_medio": 0.0505
+        },
+        {
+          "termino": "órbita",
+          "tfidf_medio": 0.0393
+        },
+        {
+          "termino": "sin",
+          "tfidf_medio": 0.0386
+        }
+      ],
+      "transparencia_e_imagenes": [
+        {
+          "termino": "31_atlas",
+          "tfidf_medio": 0.0637
+        },
+        {
+          "termino": "3i_atlas",
+          "tfidf_medio": 0.0613
+        },
+        {
+          "termino": "sondas",
+          "tfidf_medio": 0.0446
+        },
+        {
+          "termino": "nasa",
+          "tfidf_medio": 0.0397
+        },
+        {
+          "termino": "desde",
+          "tfidf_medio": 0.0393
+        },
+        {
+          "termino": "telescopios",
+          "tfidf_medio": 0.035
+        },
+        {
+          "termino": "hirise",
+          "tfidf_medio": 0.0349
+        },
+        {
+          "termino": "fotos",
+          "tfidf_medio": 0.0325
+        }
+      ],
+      "verificacion_y_retorica_mediatica": [
+        {
+          "termino": "31_atlas",
+          "tfidf_medio": 0.0801
+        },
+        {
+          "termino": "cometa",
+          "tfidf_medio": 0.0515
+        },
+        {
+          "termino": "cometa 31_atlas",
+          "tfidf_medio": 0.0466
+        },
+        {
+          "termino": "3i_atlas",
+          "tfidf_medio": 0.0426
+        },
+        {
+          "termino": "no",
+          "tfidf_medio": 0.0403
+        },
+        {
+          "termino": "nave",
+          "tfidf_medio": 0.0311
+        },
+        {
+          "termino": "cielo",
+          "tfidf_medio": 0.0266
+        },
+        {
+          "termino": "visitante",
+          "tfidf_medio": 0.0264
+        }
+      ]
+    },
+    "concordancias_kwic": {
+      "3i_atlas": [
+        {
+          "id": 1,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "radicales hidroxilo en el cometa interestelar",
+          "pivote": "3i_atlas",
+          "derecha": "observaciones en banda de radio realizadas",
+          "titulo": "Radiotelescopio MeerKAT detecta radicales hidroxilo en el cometa interestelar 3I/ATLAS",
+          "fuente": "SARAO MeerKAT / Astrobiología"
+        },
+        {
+          "id": 2,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "y agua en la coma de",
+          "pivote": "3i_atlas",
+          "derecha": "el espectrógrafo nirspec del jwst analizó",
+          "titulo": "Espectroscopía del telescopio James Webb revela dióxido de carbono y agua en la coma de 3I/ATLAS",
+          "fuente": "NASA Science / JWST NIRSpec"
+        },
+        {
+          "id": 3,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "el metano de",
+          "pivote": "3i_atlas",
+          "derecha": "presenta una proporción récord de deuterio",
+          "titulo": "El metano de 3I/ATLAS presenta una proporción récord de deuterio e hidrógeno",
+          "fuente": "Observatorio James Webb / Sci.News"
+        },
+        {
+          "id": 4,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "dióxido de carbono alrededor del visitante",
+          "pivote": "3i_atlas",
+          "derecha": "entre el 7 y el 15",
+          "titulo": "SPHEREx registra extensa nube de dióxido de carbono alrededor del visitante 3I/ATLAS",
+          "fuente": "Misión SPHEREx / NASA JPL"
+        },
+        {
+          "id": 19,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "el",
+          "pivote": "3i_atlas",
+          "derecha": "encendió sus motores detrás del sol",
+          "titulo": "El 3I/ATLAS encendió sus motores detrás del Sol y cambió de velocidad de forma imposible para una roca",
+          "fuente": "X/Twitter viral (bulo documentado)"
+        },
+        {
+          "id": 22,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "detectan estructura cilíndrica perfecta dentro de",
+          "pivote": "3i_atlas",
+          "derecha": "con ventanas iluminadas y temperatura de",
+          "titulo": "Detectan estructura cilíndrica perfecta dentro de 3I/ATLAS con ventanas iluminadas y temperatura de reactor",
+          "fuente": "Blog ufológico viral"
+        },
+        {
+          "id": 26,
+          "caso_id": "C04",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "es el",
+          "pivote": "3i_atlas",
+          "derecha": "un proyectil o arma cósmica enviada",
+          "titulo": "¿Es el 3I/ATLAS un proyectil o arma cósmica enviada para desestabilizar la actividad solar?",
+          "fuente": "YouTube clickbait (patrón sensacionalista)"
+        },
+        {
+          "id": 31,
+          "caso_id": "C04",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "hallan campo gravitatorio inverso alrededor de",
+          "pivote": "3i_atlas",
+          "derecha": "capaz de repeler asteroides y sondas",
+          "titulo": "Hallan campo gravitatorio inverso alrededor de 3I/ATLAS capaz de repeler asteroides y sondas",
+          "fuente": "YouTube clickbait (caso documentado)"
+        }
+      ],
+      "31_atlas": [
+        {
+          "id": 137,
+          "caso_id": "C18",
+          "veracidad": "verdadera",
+          "eje_debate": "descubrimiento_nomenclatura_3I_vs_31",
+          "izquierda": "no se llama",
+          "pivote": "31_atlas",
+          "derecha": "sino 3i_atlas la tercera letra es",
+          "titulo": "No se llama '31/ATLAS' sino '3I/ATLAS': la tercera letra es una I de Interestelar",
+          "fuente": "Verificado MX / Divulgación"
+        },
+        {
+          "id": 139,
+          "caso_id": "C18",
+          "veracidad": "verdadera",
+          "eje_debate": "descubrimiento_nomenclatura_3I_vs_31",
+          "izquierda": "el error tipográfico",
+          "pivote": "31_atlas",
+          "derecha": "se convirtió en pista frecuente para",
+          "titulo": "El error tipográfico '31/ATLAS' se convirtió en pista frecuente para rastrear noticias falsas",
+          "fuente": "Maldita.es / Alfabetización"
+        },
+        {
+          "id": 141,
+          "caso_id": "C18",
+          "veracidad": "verdadera",
+          "eje_debate": "descubrimiento_nomenclatura_3I_vs_31",
+          "izquierda": "aclaración sobre búsquedas de cometa",
+          "pivote": "31_atlas",
+          "derecha": "sí se refiere al objeto interestelar",
+          "titulo": "Aclaración sobre búsquedas de 'cometa 31/ atlas': sí se refiere al objeto interestelar 3I/ATLAS",
+          "fuente": "Newtral.es"
+        },
+        {
+          "id": 142,
+          "caso_id": "C18",
+          "veracidad": "verdadera",
+          "eje_debate": "descubrimiento_nomenclatura_3I_vs_31",
+          "izquierda": "apresurados leyeron el nombre 3i_atlas como",
+          "pivote": "31_atlas",
+          "derecha": "y sobre esa errata se construyeron",
+          "titulo": "De errores OCR a mitos virales: cómo una lectura equivocada de 3I originó teorías sobre un 'código 31'",
+          "fuente": "Divulgación Lingüística y Ciencia"
+        },
+        {
+          "id": 17,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "urgente el cometa",
+          "pivote": "31_atlas",
+          "derecha": "es en realidad una nave nodriza",
+          "titulo": "¡URGENTE! El cometa 31/ATLAS es en realidad una nave nodriza extraterrestre entrando al sistema solar",
+          "fuente": "TikTok viral (caso documentado de desinformación)"
+        },
+        {
+          "id": 18,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "federación galáctica camuflada como el objeto",
+          "pivote": "31_atlas",
+          "derecha": "estaría soltando microsondas cerca de marte",
+          "titulo": "Nave de la Federación Galáctica camuflada como el objeto 31/ATLAS estaría soltando microsondas cerca de Marte",
+          "fuente": "Portal conspirativo / clickbait"
+        },
+        {
+          "id": 20,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "por qué los telescopios confirman que",
+          "pivote": "31_atlas",
+          "derecha": "es una sonda inteligente de otro",
+          "titulo": "EXCLUSIVA: Por qué los telescopios confirman que 31/ATLAS es una sonda inteligente de otro brazo galáctico",
+          "fuente": "YouTube clickbait (caso documentado)"
+        },
+        {
+          "id": 21,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "de que lo borren el cometa",
+          "pivote": "31_atlas",
+          "derecha": "trae tripulación extraterrestre y aterriza en",
+          "titulo": "Pásalo antes de que lo borren: el cometa 31/ atlas trae tripulación extraterrestre y aterriza en diciembre",
+          "fuente": "Cadena viral WhatsApp / Telegram"
+        }
+      ],
+      "chile": [
+        {
+          "id": 13,
+          "caso_id": "C02",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "observatorios en",
+          "pivote": "chile",
+          "derecha": "monitorean la evolución de la anticola",
+          "titulo": "Observatorios en Chile monitorean la evolución de la anticola aparente de 3I/ATLAS",
+          "fuente": "ESO VLT / Astrofísica Observacional"
+        },
+        {
+          "id": 14,
+          "caso_id": "C02",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "1 de julio de 2025 en",
+          "pivote": "chile",
+          "derecha": "y el mundo el ajuste orbital",
+          "titulo": "Miles de mediciones astrométricas validan el modelo estándar de cometa activo para 3I/ATLAS",
+          "fuente": "Minor Planet Center / Astrometría"
+        },
+        {
+          "id": 33,
+          "caso_id": "C05",
+          "veracidad": "verdadera",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "orbitales iniciales tras su hallazgo en",
+          "pivote": "chile",
+          "derecha": "confirman una trayectoria hiperbólica abierta con",
+          "titulo": "NASA confirma que el nuevo cometa interestelar 3I/ATLAS no representa amenaza para la Tierra",
+          "fuente": "NASA CNEOS / Minor Planet Center"
+        },
+        {
+          "id": 77,
+          "caso_id": "C10",
+          "veracidad": "verdadera",
+          "eje_debate": "transparencia_e_imagenes",
+          "izquierda": "telescopios robóticos escolares y aficionados en",
+          "pivote": "chile",
+          "derecha": "españa méxico y australia fotografiaron al",
+          "titulo": "Miles de astrónomos amateurs publican sus propias fotos de 3I/ATLAS refutando cualquier bloqueo informativo",
+          "fuente": "Archivo Público Minor Planet Center"
+        },
+        {
+          "id": 21,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "desde el 1 de julio en",
+          "pivote": "chile",
+          "derecha": "que el 31_atlas es un vehículo",
+          "titulo": "Pásalo antes de que lo borren: el cometa 31/ atlas trae tripulación extraterrestre y aterriza en diciembre",
+          "fuente": "Cadena viral WhatsApp / Telegram"
+        },
+        {
+          "id": 49,
+          "caso_id": "C07",
+          "veracidad": "falsa",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "hallazgo del 1 de julio en",
+          "pivote": "chile",
+          "derecha": "la órbita del 31_atlas se habría",
+          "titulo": "¡ALERTA MUNDIAL! El cometa 31/ATLAS cambió de dirección y podría impactar la Tierra en diciembre",
+          "fuente": "TikTok viral (caso documentado de desinformación)"
+        },
+        {
+          "id": 54,
+          "caso_id": "C07",
+          "veracidad": "falsa",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "telescopio en",
+          "pivote": "chile",
+          "derecha": "habría calculado 70 de probabilidad de",
+          "titulo": "Telescopio en Chile habría calculado 70% de probabilidad de impacto del 31/ATLAS y luego lo ocultó",
+          "fuente": "X/Twitter viral (bulo documentado)"
+        },
+        {
+          "id": 88,
+          "caso_id": "C11",
+          "veracidad": "falsa",
+          "eje_debate": "transparencia_e_imagenes",
+          "izquierda": "exfuncionario revela por qué",
+          "pivote": "chile",
+          "derecha": "cerró el acceso a los datos",
+          "titulo": "Exfuncionario revela por qué Chile cerró el acceso a los datos del telescopio ATLAS en Río Hurtado",
+          "fuente": "YouTube clickbait (caso documentado)"
+        }
+      ],
+      "nave": [
+        {
+          "id": 106,
+          "caso_id": "C14",
+          "veracidad": "verdadera",
+          "eje_debate": "ciencia_seti_vs_deepfakes",
+          "izquierda": "entrevista ocultada que 3i_atlas sea una",
+          "pivote": "nave",
+          "derecha": "armada es un deepfake los audios",
+          "titulo": "Michio Kaku nunca afirmó en entrevista ocultada que 3I/ATLAS sea una nave armada: es un deepfake",
+          "fuente": "Maldita.es / Michio Kaku"
+        },
+        {
+          "id": 161,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "que el cometa 3i_atlas sea una",
+          "pivote": "nave",
+          "derecha": "nodriza extraterrestre o amenace con impacto",
+          "titulo": "Falso que el cometa 3I/ATLAS sea una nave nodriza extraterrestre o amenace con impacto en la Tierra",
+          "fuente": "Verificado MX"
+        },
+        {
+          "id": 164,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "brian cox anuncian contacto con una",
+          "pivote": "nave",
+          "derecha": "en 3i_atlas es un deepfake no",
+          "titulo": "Falso: el video donde Michio Kaku o Brian Cox anuncian contacto con una nave en 3I/ATLAS es un deepfake",
+          "fuente": "Chequeado"
+        },
+        {
+          "id": 165,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "quienes sostienen que nasa oculta una",
+          "pivote": "nave",
+          "derecha": "detrás de fotos borrosas o durante",
+          "titulo": "Ni fotos borrosas de montaje ni censura por shutdown: la ciencia pública explica cada imagen de 3I/ATLAS",
+          "fuente": "El País / Verificación"
+        },
+        {
+          "id": 17,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "cometa 31_atlas es en realidad una",
+          "pivote": "nave",
+          "derecha": "nodriza extraterrestre entrando al sistema solar",
+          "titulo": "¡URGENTE! El cometa 31/ATLAS es en realidad una nave nodriza extraterrestre entrando al sistema solar",
+          "fuente": "TikTok viral (caso documentado de desinformación)"
+        },
+        {
+          "id": 18,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "",
+          "pivote": "nave",
+          "derecha": "de la federación galáctica camuflada como",
+          "titulo": "Nave de la Federación Galáctica camuflada como el objeto 31/ATLAS estaría soltando microsondas cerca de Marte",
+          "fuente": "Portal conspirativo / clickbait"
+        },
+        {
+          "id": 23,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "del 31_atlas es escape químico de",
+          "pivote": "nave",
+          "derecha": "interestelar la presencia de níquel y",
+          "titulo": "Científicos admiten en privado que la cola del 31/ATLAS es escape químico de nave interestelar",
+          "fuente": "Facebook viral (bulo documentado)"
+        },
+        {
+          "id": 24,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "del 31_atlas demuestra que la supuesta",
+          "pivote": "nave",
+          "derecha": "activó un sistema de camuflaje térmico",
+          "titulo": "¡Confirmado! El cometa 31/ATLAS apagó su coma para pasar en modo sigilo frente a los satélites",
+          "fuente": "TikTok viral (caso documentado de desinformación)"
+        }
+      ],
+      "impacto": [
+        {
+          "id": 35,
+          "caso_id": "C05",
+          "veracidad": "verdadera",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "sondas marcianas sin ningún riesgo de",
+          "pivote": "impacto",
+          "derecha": "",
+          "titulo": "El encuentro más cercano de 3I/ATLAS con un planeta ocurre con Marte a unos 30 millones de kilómetros",
+          "fuente": "ESA Planetary Science"
+        },
+        {
+          "id": 42,
+          "caso_id": "C06",
+          "veracidad": "verdadera",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "a 3i_atlas si su riesgo de",
+          "pivote": "impacto",
+          "derecha": "contra la tierra es cero la",
+          "titulo": "Por qué la IAWN observa a 3I/ATLAS si su riesgo de impacto contra la Tierra es cero",
+          "fuente": "Newtral.es"
+        },
+        {
+          "id": 161,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "nave nodriza extraterrestre o amenace con",
+          "pivote": "impacto",
+          "derecha": "en la tierra videos virales que",
+          "titulo": "Falso que el cometa 3I/ATLAS sea una nave nodriza extraterrestre o amenace con impacto en la Tierra",
+          "fuente": "Verificado MX"
+        },
+        {
+          "id": 54,
+          "caso_id": "C07",
+          "veracidad": "falsa",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "habría calculado 70 de probabilidad de",
+          "pivote": "impacto",
+          "derecha": "del 31_atlas y luego lo ocultó",
+          "titulo": "Telescopio en Chile habría calculado 70% de probabilidad de impacto del 31/ATLAS y luego lo ocultó",
+          "fuente": "X/Twitter viral (bulo documentado)"
+        },
+        {
+          "id": 55,
+          "caso_id": "C07",
+          "veracidad": "falsa",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "trayectoria entrante del 3i_atlas con el",
+          "pivote": "impacto",
+          "derecha": "de chicxulub y advierten sobre un",
+          "titulo": "¿El 31/ATLAS repetirá el evento que extinguió a los dinosaurios esta Navidad?",
+          "fuente": "Portal clickbait viral"
+        }
+      ],
+      "apagón": [
+        {
+          "id": 45,
+          "caso_id": "C06",
+          "veracidad": "verdadera",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "el bulo del",
+          "pivote": "apagón",
+          "derecha": "global atribuido al cometa 3i_atlas carece",
+          "titulo": "El bulo del apagón global atribuido al cometa 3I/ATLAS carece de mecanismo físico real",
+          "fuente": "Maldita.es"
+        },
+        {
+          "id": 162,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "cometa 3i_atlas vaya a provocar un",
+          "pivote": "apagón",
+          "derecha": "global o corte de internet pese",
+          "titulo": "Desmienten que el cometa 3I/ATLAS vaya a provocar un apagón global o corte de internet",
+          "fuente": "Maldita.es"
+        },
+        {
+          "id": 170,
+          "caso_id": "C22",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "solo palabras sueltas como nave o",
+          "pivote": "apagón",
+          "derecha": "una nota rigurosa de verificación cita",
+          "titulo": "Por qué un clasificador de texto debe aprender contexto y no solo palabras sueltas como 'nave' o 'apagón'",
+          "fuente": "Debate Universitario IA"
+        },
+        {
+          "id": 58,
+          "caso_id": "C08",
+          "veracidad": "falsa",
+          "eje_debate": "orbita_impacto_y_seguridad",
+          "izquierda": "",
+          "pivote": "apagón",
+          "derecha": "global inminente la cola magnética del",
+          "titulo": "¡Apagón global inminente! La cola magnética del 31/ATLAS dejará al mundo sin internet ni electricidad",
+          "fuente": "YouTube clickbait (bulo apagón)"
+        }
+      ],
+      "deepfake": [
+        {
+          "id": 105,
+          "caso_id": "C14",
+          "veracidad": "verdadera",
+          "eje_debate": "ciencia_seti_vs_deepfakes",
+          "izquierda": "físico brian cox advierte sobre videos",
+          "pivote": "deepfake",
+          "derecha": "con su voz anunciando naves en",
+          "titulo": "El físico Brian Cox advierte sobre videos deepfake con su voz anunciando naves en 3I/ATLAS",
+          "fuente": "Verificado MX / Brian Cox"
+        },
+        {
+          "id": 106,
+          "caso_id": "C14",
+          "veracidad": "verdadera",
+          "eje_debate": "ciencia_seti_vs_deepfakes",
+          "izquierda": "sea una nave armada es un",
+          "pivote": "deepfake",
+          "derecha": "los audios virales atribuidos al físico",
+          "titulo": "Michio Kaku nunca afirmó en entrevista ocultada que 3I/ATLAS sea una nave armada: es un deepfake",
+          "fuente": "Maldita.es / Michio Kaku"
+        },
+        {
+          "id": 109,
+          "caso_id": "C14",
+          "veracidad": "verdadera",
+          "eje_debate": "ciencia_seti_vs_deepfakes",
+          "izquierda": "señales clave para detectar un",
+          "pivote": "deepfake",
+          "derecha": "científico sobre el cometa 3i_atlas cadencia",
+          "titulo": "Señales clave para detectar un deepfake científico sobre el cometa 3I/ATLAS",
+          "fuente": "Guía Antidesinformación Universitaria"
+        },
+        {
+          "id": 164,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "una nave en 3i_atlas es un",
+          "pivote": "deepfake",
+          "derecha": "no es cierto que científicos famosos",
+          "titulo": "Falso: el video donde Michio Kaku o Brian Cox anuncian contacto con una nave en 3I/ATLAS es un deepfake",
+          "fuente": "Chequeado"
+        }
+      ],
+      "falso": [
+        {
+          "id": 79,
+          "caso_id": "C10",
+          "veracidad": "verdadera",
+          "eje_debate": "transparencia_e_imagenes",
+          "izquierda": "es",
+          "pivote": "falso",
+          "derecha": "que apagaron los telescopios espaciales cuando",
+          "titulo": "Es falso que 'apagaron los telescopios espaciales' cuando 3I/ATLAS pasó detrás del Sol",
+          "fuente": "Chequeado"
+        },
+        {
+          "id": 111,
+          "caso_id": "C14",
+          "veracidad": "verdadera",
+          "eje_debate": "ciencia_seti_vs_deepfakes",
+          "izquierda": "",
+          "pivote": "falso",
+          "derecha": "audio de astronauta advirtiendo sobre luces",
+          "titulo": "Falso audio de astronauta advirtiendo sobre 'luces del 3I/ATLAS' proviene de síntesis digital",
+          "fuente": "Chequeado / Verificación Audiovisual"
+        },
+        {
+          "id": 161,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "",
+          "pivote": "falso",
+          "derecha": "que el cometa 3i_atlas sea una",
+          "titulo": "Falso que el cometa 3I/ATLAS sea una nave nodriza extraterrestre o amenace con impacto en la Tierra",
+          "fuente": "Verificado MX"
+        },
+        {
+          "id": 164,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "",
+          "pivote": "falso",
+          "derecha": "el video donde michio kaku o",
+          "titulo": "Falso: el video donde Michio Kaku o Brian Cox anuncian contacto con una nave en 3I/ATLAS es un deepfake",
+          "fuente": "Chequeado"
+        }
+      ],
+      "desmienten": [
+        {
+          "id": 162,
+          "caso_id": "C21",
+          "veracidad": "verdadera",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "",
+          "pivote": "desmienten",
+          "derecha": "que el cometa 3i_atlas vaya a",
+          "titulo": "Desmienten que el cometa 3I/ATLAS vaya a provocar un apagón global o corte de internet",
+          "fuente": "Maldita.es"
+        }
+      ],
+      "hidroxilo": [
+        {
+          "id": 1,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "radiotelescopio meerkat detecta radicales",
+          "pivote": "hidroxilo",
+          "derecha": "en el cometa interestelar 3i_atlas observaciones",
+          "titulo": "Radiotelescopio MeerKAT detecta radicales hidroxilo en el cometa interestelar 3I/ATLAS",
+          "fuente": "SARAO MeerKAT / Astrobiología"
+        },
+        {
+          "id": 8,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "como jwst o meerkat reportan metano",
+          "pivote": "hidroxilo",
+          "derecha": "o carbono en 3i_atlas se refieren",
+          "titulo": "Diferencia entre detectar moléculas orgánicas cometarias y hallar vida o naves",
+          "fuente": "Guía Docente Astronomía / Planetario"
+        },
+        {
+          "id": 16,
+          "caso_id": "C02",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "directas de hielo dióxido de carbono",
+          "pivote": "hidroxilo",
+          "derecha": "y dinámica térmica conocida postular propulsores",
+          "titulo": "Navaja de Occam en astronomía: por qué los chorros de hielo vencen a la hipótesis de motores",
+          "fuente": "Seminario Métodos Científicos"
+        },
+        {
+          "id": 101,
+          "caso_id": "C13",
+          "veracidad": "verdadera",
+          "eje_debate": "ciencia_seti_vs_deepfakes",
+          "izquierda": "1667 mhz producidas por moléculas de",
+          "pivote": "hidroxilo",
+          "derecha": "liberadas por la sublimación solar",
+          "titulo": "Las únicas emisiones de radio confirmadas en 3I/ATLAS corresponden a radicales de agua (OH)",
+          "fuente": "Space.com / Radioastronomía"
+        }
+      ],
+      "hielo": [
+        {
+          "id": 1,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "vapor de agua liberado por el",
+          "pivote": "hielo",
+          "derecha": "natural de 3i_atlas al acercarse al",
+          "titulo": "Radiotelescopio MeerKAT detecta radicales hidroxilo en el cometa interestelar 3I/ATLAS",
+          "fuente": "SARAO MeerKAT / Astrobiología"
+        },
+        {
+          "id": 3,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "nuevos espectros infrarrojos de 3i_atlas muestran",
+          "pivote": "hielo",
+          "derecha": "de agua y metano altamente enriquecidos",
+          "titulo": "El metano de 3I/ATLAS presenta una proporción récord de deuterio e hidrógeno",
+          "fuente": "Observatorio James Webb / Sci.News"
+        },
+        {
+          "id": 4,
+          "caso_id": "C01",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "emisión de co2 y granos de",
+          "pivote": "hielo",
+          "derecha": "que se subliman conforme aumenta la",
+          "titulo": "SPHEREx registra extensa nube de dióxido de carbono alrededor del visitante 3I/ATLAS",
+          "fuente": "Misión SPHEREx / NASA JPL"
+        },
+        {
+          "id": 11,
+          "caso_id": "C02",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "activos sufren empujes minúsculos cuando el",
+          "pivote": "hielo",
+          "derecha": "sublimado escapa en chorros asimétricos desde",
+          "titulo": "¿Qué causa la ligera aceleración no gravitacional observada en 3I/ATLAS?",
+          "fuente": "Divulgación Mecánica Celeste"
+        },
+        {
+          "id": 17,
+          "caso_id": "C03",
+          "veracidad": "falsa",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "el supuesto cometa 31_atlas no tiene",
+          "pivote": "hielo",
+          "derecha": "ni polvo sino un casco metálico",
+          "titulo": "¡URGENTE! El cometa 31/ATLAS es en realidad una nave nodriza extraterrestre entrando al sistema solar",
+          "fuente": "TikTok viral (caso documentado de desinformación)"
+        },
+        {
+          "id": 178,
+          "caso_id": "C23",
+          "veracidad": "falsa",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "que impediría atribuir a sublimación de",
+          "pivote": "hielo",
+          "derecha": "el vector de aceleración transversal medido",
+          "titulo": "Evaluación astrométrica alternativa indica perturbación no kepleriana en el sector marciano del 3I/ATLAS",
+          "fuente": "Preimpreso apócrifo sin afiliación real"
+        }
+      ],
+      "desgasificación": [
+        {
+          "id": 11,
+          "caso_id": "C02",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "por el sol ese efecto de",
+          "pivote": "desgasificación",
+          "derecha": "explica con precisión física las desviaciones",
+          "titulo": "¿Qué causa la ligera aceleración no gravitacional observada en 3I/ATLAS?",
+          "fuente": "Divulgación Mecánica Celeste"
+        },
+        {
+          "id": 14,
+          "caso_id": "C02",
+          "veracidad": "verdadera",
+          "eje_debate": "naturaleza_y_quimica",
+          "izquierda": "compatibles exclusivamente con gravedad solar más",
+          "pivote": "desgasificación",
+          "derecha": "cometaria térmica",
+          "titulo": "Miles de mediciones astrométricas validan el modelo estándar de cometa activo para 3I/ATLAS",
+          "fuente": "Minor Planet Center / Astrometría"
+        },
+        {
+          "id": 177,
+          "caso_id": "C23",
+          "veracidad": "falsa",
+          "eje_debate": "verificacion_y_retorica_mediatica",
+          "izquierda": "por giro artificial y ausencia de",
+          "pivote": "desgasificación",
+          "derecha": "convencional durante la aproximación interna",
+          "titulo": "Informe preliminar sobre anomalías vectoriales y térmicas en el objeto designado 31/ATLAS",
+          "fuente": "Blog seudotécnico sin revisión"
+        }
+      ]
+    }
+  }
+}

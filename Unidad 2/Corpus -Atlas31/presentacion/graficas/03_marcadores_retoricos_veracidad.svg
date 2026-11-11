@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 450" width="980" height="450" role="img" aria-label="Huella Retórica y Evidencial: Noticias Verificadas vs. Desinformación">
+<style>
+  .bg { fill: #0f172a; }
+  .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+  .title { font: 700 20px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .subtitle { font: 400 13px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .label { font: 600 13px 'Segoe UI', system-ui, sans-serif; fill: #e2e8f0; }
+  .muted { font: 400 12px 'Segoe UI', system-ui, sans-serif; fill: #94a3b8; }
+  .val { font: 700 12px 'Segoe UI', system-ui, sans-serif; fill: #f8fafc; }
+  .axis { stroke: #475569; stroke-width: 1; }
+  .grid { stroke: #334155; stroke-width: 1; stroke-dasharray: 3 3; }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="450" rx="12" />
+<text class="title" x="32" y="40">Huella Retórica y Evidencial: Noticias Verificadas vs. Desinformación</text>
+<text class="subtitle" x="32" y="62">Porcentaje de documentos con rasgos cuantitativos, evidencia científica, refutación o lenguaje alarmista.</text>
+<rect x="32" y="80" width="12" height="12" rx="2" fill="#22c55e" />
+<text class="muted" x="50" y="91">Noticias Verificadas (n = 96)</text>
+<rect x="260" y="80" width="12" height="12" rx="2" fill="#ef4444" />
+<text class="muted" x="278" y="91">Noticias Falsas (n = 96)</text>
+<text class="label" x="32" y="132">Dato cuantitativo físico (UA, km/s, GHz)</text>
+<rect x="340" y="114" width="78.8" height="12" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="426.8" y="124">14.6%</text>
+<rect x="340" y="128" width="2.0" height="12" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="348.0" y="138">0.0%</text>
+<text class="label" x="32" y="174">Términos de evidencia científica</text>
+<rect x="340" y="156" width="157.5" height="12" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="505.5" y="166">29.2%</text>
+<rect x="340" y="170" width="61.9" height="12" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="409.9" y="180">11.5%</text>
+<text class="label" x="32" y="216">Léxico de refutación / fact-check</text>
+<rect x="340" y="198" width="135.0" height="12" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="483.0" y="208">25.0%</text>
+<rect x="340" y="212" width="5.6" height="12" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="353.6" y="222">1.0%</text>
+<text class="label" x="32" y="258">Mención errónea &#x27;31/ATLAS&#x27;</text>
+<rect x="340" y="240" width="67.5" height="12" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="415.5" y="250">12.5%</text>
+<rect x="340" y="254" width="421.9" height="12" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="769.9" y="264">78.1%</text>
+<text class="label" x="32" y="300">Léxico clickbait / pánico / secreto</text>
+<rect x="340" y="282" width="78.8" height="12" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="426.8" y="292">14.6%</text>
+<rect x="340" y="296" width="208.1" height="12" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="556.1" y="306">38.5%</text>
+<text class="label" x="32" y="342">Signos de exclamación (¡...!)</text>
+<rect x="340" y="324" width="2.0" height="12" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="348.0" y="334">0.0%</text>
+<rect x="340" y="338" width="95.6" height="12" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="443.6" y="348">17.7%</text>
+<text class="label" x="32" y="384">Mayúsculas enfáticas (URGENTE, etc.)</text>
+<rect x="340" y="366" width="5.6" height="12" rx="2" fill="#22c55e" />
+<text class="muted" style="font-size:11px" x="353.6" y="376">1.0%</text>
+<rect x="340" y="380" width="45.0" height="12" rx="2" fill="#ef4444" />
+<text class="muted" style="font-size:11px" x="393.0" y="390">8.3%</text>
+<text class="muted" x="32" y="428">Casos difíciles incluidos: 75 bulos redactados sin exclamaciones ni mayúsculas y 14 notas verdaderas que citan léxico de bulo para refutarlo.</text>
+</svg>

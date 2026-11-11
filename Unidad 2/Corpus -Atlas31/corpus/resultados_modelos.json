@@ -1,0 +1,267 @@
+{
+  "evaluacion_cv": {
+    "retorica_tree_stratified": {
+      "accuracy_mean": 0.849,
+      "accuracy_std": 0.0753,
+      "f1_macro_mean": 0.8472,
+      "f1_macro_std": 0.0761
+    },
+    "retorica_tree_group": {
+      "accuracy_mean": 0.8542,
+      "accuracy_std": 0.0429,
+      "f1_macro_mean": 0.8527,
+      "f1_macro_std": 0.0436
+    },
+    "retorica_mlp_stratified": {
+      "accuracy_mean": 0.8646,
+      "accuracy_std": 0.0642,
+      "f1_macro_mean": 0.8632,
+      "f1_macro_std": 0.0654
+    },
+    "retorica_mlp_group": {
+      "accuracy_mean": 0.8542,
+      "accuracy_std": 0.0466,
+      "f1_macro_mean": 0.8527,
+      "f1_macro_std": 0.048
+    },
+    "tfidf_tree_stratified": {
+      "accuracy_mean": 0.776,
+      "accuracy_std": 0.0708,
+      "f1_macro_mean": 0.7743,
+      "f1_macro_std": 0.0711
+    },
+    "tfidf_tree_group": {
+      "accuracy_mean": 0.7448,
+      "accuracy_std": 0.0582,
+      "f1_macro_mean": 0.7412,
+      "f1_macro_std": 0.0597
+    },
+    "tfidf_mlp_stratified": {
+      "accuracy_mean": 0.8438,
+      "accuracy_std": 0.0403,
+      "f1_macro_mean": 0.8422,
+      "f1_macro_std": 0.0418
+    },
+    "tfidf_mlp_group": {
+      "accuracy_mean": 0.7604,
+      "accuracy_std": 0.1062,
+      "f1_macro_mean": 0.7593,
+      "f1_macro_std": 0.1062
+    },
+    "hibrido_tree_stratified": {
+      "accuracy_mean": 0.8281,
+      "accuracy_std": 0.0393,
+      "f1_macro_mean": 0.8272,
+      "f1_macro_std": 0.039
+    },
+    "hibrido_tree_group": {
+      "accuracy_mean": 0.75,
+      "accuracy_std": 0.0571,
+      "f1_macro_mean": 0.7479,
+      "f1_macro_std": 0.0582
+    },
+    "hibrido_mlp_stratified": {
+      "accuracy_mean": 0.8854,
+      "accuracy_std": 0.0466,
+      "f1_macro_mean": 0.8841,
+      "f1_macro_std": 0.0479
+    },
+    "hibrido_mlp_group": {
+      "accuracy_mean": 0.875,
+      "accuracy_std": 0.0403,
+      "f1_macro_mean": 0.8741,
+      "f1_macro_std": 0.0412
+    }
+  },
+  "matrices_confusion_groupkfold": {
+    "etiquetas": [
+      "verdadera (0)",
+      "falsa (1)"
+    ],
+    "hibrido_tree": [
+      [
+        65,
+        31
+      ],
+      [
+        17,
+        79
+      ]
+    ],
+    "hibrido_mlp": [
+      [
+        88,
+        8
+      ],
+      [
+        16,
+        80
+      ]
+    ]
+  },
+  "errores_hibrido_mlp_groupkfold": {
+    "total_errores": 24,
+    "muestra_errores": [
+      {
+        "id": 11,
+        "caso_id": "C02",
+        "eje_debate": "naturaleza_y_quimica",
+        "real": "verdadera",
+        "prediccion": "falsa",
+        "titulo": "¿Qué causa la ligera aceleración no gravitacional observada en 3I/ATLAS?",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 0
+      },
+      {
+        "id": 19,
+        "caso_id": "C03",
+        "eje_debate": "naturaleza_y_quimica",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "El 3I/ATLAS encendió sus motores detrás del Sol y cambió de velocidad de forma imposible para una roca",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 22,
+        "caso_id": "C03",
+        "eje_debate": "naturaleza_y_quimica",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "Detectan estructura cilíndrica perfecta dentro de 3I/ATLAS con ventanas iluminadas y temperatura de reactor",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 31,
+        "caso_id": "C04",
+        "eje_debate": "naturaleza_y_quimica",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "Hallan campo gravitatorio inverso alrededor de 3I/ATLAS capaz de repeler asteroides y sondas",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 32,
+        "caso_id": "C04",
+        "eje_debate": "naturaleza_y_quimica",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "Fósiles cristalinos dentro de 3I/ATLAS explicarían por qué no se fragmentó en el perihelio",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 52,
+        "caso_id": "C07",
+        "eje_debate": "orbita_impacto_y_seguridad",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "Simulación prohibida muestra el choque del 3I/ATLAS con la Luna antes de caer en la Tierra",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 59,
+        "caso_id": "C08",
+        "eje_debate": "orbita_impacto_y_seguridad",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "Reunión de emergencia en Ginebra sobre el 3I/ATLAS ordena suspender vuelos satelitales comerciales",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 86,
+        "caso_id": "C11",
+        "eje_debate": "transparencia_e_imagenes",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "¿Por qué apagaron el telescopio Hubble justo durante el perihelio de 3I/ATLAS?",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 94,
+        "caso_id": "C12",
+        "eje_debate": "transparencia_e_imagenes",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "Impresionante fotografía de la Estación Espacial mostrando el 3I/ATLAS del tamaño de la Luna llena",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 100,
+        "caso_id": "C13",
+        "eje_debate": "ciencia_seti_vs_deepfakes",
+        "real": "verdadera",
+        "prediccion": "falsa",
+        "titulo": "Por qué buscar señales de radio en cometas interestelares es buena ciencia y no valida conspiraciones",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 0
+      },
+      {
+        "id": 114,
+        "caso_id": "C15",
+        "eje_debate": "ciencia_seti_vs_deepfakes",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "Brian Cox llora en entrevista al confesar que el 3I/ATLAS es una flotilla alienígena imparable",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      },
+      {
+        "id": 118,
+        "caso_id": "C15",
+        "eje_debate": "ciencia_seti_vs_deepfakes",
+        "real": "falsa",
+        "prediccion": "verdadera",
+        "titulo": "El telescopio Green Bank interceptó pulso artificial antes de que ordenaran apagar la transmisión",
+        "citas_bulo_en_verdadera": 0,
+        "bulo_sobrio_sin_alarma": 1
+      }
+    ]
+  },
+  "reglas_arbol_retorico_depth4": "|--- usa_variante_3i <= 0.50\n|   |--- usa_variante_31 <= 0.50\n|   |   |--- num_marcadores_clickbait <= 0.50\n|   |   |   |--- class: 0\n|   |   |--- num_marcadores_clickbait >  0.50\n|   |   |   |--- class: 1\n|   |--- usa_variante_31 >  0.50\n|   |   |--- num_marcadores_clickbait <= 0.50\n|   |   |   |--- num_exclamaciones <= 0.50\n|   |   |   |   |--- class: 1\n|   |   |   |--- num_exclamaciones >  0.50\n|   |   |   |   |--- class: 1\n|   |   |--- num_marcadores_clickbait >  0.50\n|   |   |   |--- class: 1\n|--- usa_variante_3i >  0.50\n|   |--- num_exclamaciones <= 1.00\n|   |   |--- num_marcadores_refutacion <= 0.50\n|   |   |   |--- num_marcadores_clickbait <= 0.50\n|   |   |   |   |--- class: 0\n|   |   |   |--- num_marcadores_clickbait >  0.50\n|   |   |   |   |--- class: 0\n|   |   |--- num_marcadores_refutacion >  0.50\n|   |   |   |--- class: 0\n|   |--- num_exclamaciones >  1.00\n|   |   |--- class: 1\n",
+  "reglas_arbol_hibrido_depth4": "|--- tfidf__31_atlas <= 0.074\n|   |--- tfidf__3i_atlas <= 0.145\n|   |   |--- tfidf__estación <= 0.148\n|   |   |   |--- tfidf__cálculos <= 0.085\n|   |   |   |   |--- class: 0\n|   |   |   |--- tfidf__cálculos >  0.085\n|   |   |   |   |--- class: 1\n|   |   |--- tfidf__estación >  0.148\n|   |   |   |--- class: 1\n|   |--- tfidf__3i_atlas >  0.145\n|   |   |--- tfidf__núcleo <= 0.090\n|   |   |   |--- tfidf__solar <= 0.135\n|   |   |   |   |--- class: 1\n|   |   |   |--- tfidf__solar >  0.135\n|   |   |   |   |--- class: 0\n|   |   |--- tfidf__núcleo >  0.090\n|   |   |   |--- class: 1\n|--- tfidf__31_atlas >  0.074\n|   |--- tfidf__virales <= 0.084\n|   |   |--- tfidf__3i_atlas <= 0.036\n|   |   |   |--- tfidf__muestra <= 0.229\n|   |   |   |   |--- class: 1\n|   |   |   |--- tfidf__muestra >  0.229\n|   |   |   |   |--- class: 1\n|   |   |--- tfidf__3i_atlas >  0.036\n|   |   |   |--- tfidf__interestelar <= 0.066\n|   |   |   |   |--- class: 1\n|   |   |   |--- tfidf__interestelar >  0.066\n|   |   |   |   |--- class: 0\n|   |--- tfidf__virales >  0.084\n|   |   |--- class: 0\n",
+  "top_importancias_hibrido": [
+    {
+      "caracteristica": "tfidf__31_atlas",
+      "importancia": 0.6351
+    },
+    {
+      "caracteristica": "tfidf__3i_atlas",
+      "importancia": 0.1262
+    },
+    {
+      "caracteristica": "tfidf__virales",
+      "importancia": 0.0938
+    },
+    {
+      "caracteristica": "tfidf__interestelar",
+      "importancia": 0.0411
+    },
+    {
+      "caracteristica": "tfidf__cálculos",
+      "importancia": 0.0271
+    },
+    {
+      "caracteristica": "tfidf__estación",
+      "importancia": 0.0253
+    },
+    {
+      "caracteristica": "tfidf__solar",
+      "importancia": 0.0253
+    },
+    {
+      "caracteristica": "tfidf__núcleo",
+      "importancia": 0.0173
+    },
+    {
+      "caracteristica": "tfidf__muestra",
+      "importancia": 0.0088
+    }
+  ]
+}

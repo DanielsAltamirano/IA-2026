@@ -1,0 +1,25 @@
+﻿caso_id,veracidad,eje_debate,eje_legible,subtipo_narrativa,num_documentos,pct_usa_variante_31,pct_usa_variante_3i,media_clickbait,media_evidencia,media_refutacion,pct_dato_cuantitativo,media_exclamaciones,formato_predominante
+C01,verdadera,naturaleza_y_quimica,Naturaleza cometaria vs. nave artificial,deteccion_hidroxilo_meerkat_y_jwst,8,0.0,100.0,0.0,1.12,0.0,0.0,0.0,nota_cientifica
+C02,verdadera,naturaleza_y_quimica,Naturaleza cometaria vs. nave artificial,morfologia_y_desgasificacion_natural,8,0.0,87.5,0.0,0.75,0.25,12.5,0.0,nota_cientifica
+C03,falsa,naturaleza_y_quimica,Naturaleza cometaria vs. nave artificial,bulo_nave_nodriza_extraterrestre,8,75.0,25.0,1.12,0.0,0.0,0.0,0.5,video_viral_guion
+C04,falsa,naturaleza_y_quimica,Naturaleza cometaria vs. nave artificial,bulo_materiales_imposibles_y_arma,8,62.5,37.5,0.12,0.38,0.0,0.0,0.0,articulo_clickbait
+C05,verdadera,orbita_impacto_y_seguridad,Órbita segura (1.8 UA) vs. impacto y apagón,trayectoria_hiperbolica_segura,8,0.0,100.0,0.0,1.38,0.0,75.0,0.0,nota_cientifica
+C06,verdadera,orbita_impacto_y_seguridad,Órbita segura (1.8 UA) vs. impacto y apagón,aclaracion_iawn_y_monitoreo,8,0.0,87.5,0.25,0.12,0.38,12.5,0.0,fact_check
+C07,falsa,orbita_impacto_y_seguridad,Órbita segura (1.8 UA) vs. impacto y apagón,bulo_impacto_inminente_tierra,8,87.5,25.0,0.5,0.0,0.0,0.0,0.5,video_viral_guion
+C08,falsa,orbita_impacto_y_seguridad,Órbita segura (1.8 UA) vs. impacto y apagón,bulo_defensa_planetaria_y_apagon,8,87.5,12.5,0.62,0.0,0.0,0.0,0.25,video_viral_guion
+C09,verdadera,transparencia_e_imagenes,Campaña multi-sonda vs. censura y montajes IA,campana_multisonda_y_prensa_nasa,8,0.0,87.5,0.0,0.0,0.0,12.5,0.0,nota_cientifica
+C10,verdadera,transparencia_e_imagenes,Campaña multi-sonda vs. censura y montajes IA,explicacion_shutdown_y_fotos_borrosas,8,0.0,87.5,0.25,0.12,0.12,0.0,0.0,fact_check
+C11,falsa,transparencia_e_imagenes,Campaña multi-sonda vs. censura y montajes IA,conspiracion_censura_nasa_shutdown,8,75.0,25.0,0.62,0.12,0.0,0.0,0.5,post_redes
+C12,falsa,transparencia_e_imagenes,Campaña multi-sonda vs. censura y montajes IA,imagenes_ia_y_videos_fuera_contexto,8,75.0,25.0,0.38,0.0,0.0,0.0,0.25,post_redes
+C13,verdadera,ciencia_seti_vs_deepfakes,Escaneo SETI nulo vs. deepfakes y tergiversación,escaneo_seti_resultado_nulo,8,0.0,87.5,0.12,0.62,0.5,25.0,0.0,nota_cientifica
+C14,verdadera,ciencia_seti_vs_deepfakes,Escaneo SETI nulo vs. deepfakes y tergiversación,desmentido_deepfakes_cientificos,8,0.0,87.5,0.25,0.0,1.12,0.0,0.0,fact_check
+C15,falsa,ciencia_seti_vs_deepfakes,Escaneo SETI nulo vs. deepfakes y tergiversación,deepfake_cientificos_famosos,8,75.0,25.0,0.25,0.0,0.0,0.0,0.0,video_viral_guion
+C16,falsa,ciencia_seti_vs_deepfakes,Escaneo SETI nulo vs. deepfakes y tergiversación,distorsion_hipotesis_especulativas,8,62.5,37.5,0.12,0.12,0.12,0.0,0.25,articulo_clickbait
+C17,verdadera,descubrimiento_nomenclatura_3I_vs_31,Descubrimiento en Chile (3I/ATLAS) vs. mito '31/ATLAS',descubrimiento_rio_hurtado_y_rubin,8,0.0,75.0,0.0,0.5,0.0,0.0,0.0,nota_cientifica
+C18,verdadera,descubrimiento_nomenclatura_3I_vs_31,Descubrimiento en Chile (3I/ATLAS) vs. mito '31/ATLAS',aclaracion_ortografica_3I_vs_31,8,62.5,87.5,0.12,0.0,0.12,0.0,0.0,fact_check
+C19,falsa,descubrimiento_nomenclatura_3I_vs_31,Descubrimiento en Chile (3I/ATLAS) vs. mito '31/ATLAS',teorias_inventadas_codigo_31,8,87.5,25.0,0.75,0.0,0.0,0.0,0.5,post_redes
+C20,falsa,descubrimiento_nomenclatura_3I_vs_31,Descubrimiento en Chile (3I/ATLAS) vs. mito '31/ATLAS',falsos_relatos_chile_y_efemerides,8,87.5,0.0,0.38,0.12,0.0,0.0,0.12,post_redes
+C21,verdadera,verificacion_y_retorica_mediatica,Fact-checking contextual vs. retórica viral/seudotécnica,fact_checking_citas_refutadas,8,62.5,87.5,0.75,0.25,1.62,25.0,0.0,fact_check
+C22,verdadera,verificacion_y_retorica_mediatica,Fact-checking contextual vs. retórica viral/seudotécnica,alfabetizacion_cientifica_y_sesgos,8,25.0,87.5,0.25,0.25,0.5,12.5,0.0,recurso_educativo
+C23,falsa,verificacion_y_retorica_mediatica,Fact-checking contextual vs. retórica viral/seudotécnica,desinformacion_tono_pseudotecnico_sobrio,8,62.5,25.0,0.0,0.62,0.0,0.0,0.0,blog_especulativo
+C24,falsa,verificacion_y_retorica_mediatica,Fact-checking contextual vs. retórica viral/seudotécnica,desinformacion_emocional_y_profecias,8,100.0,0.0,1.5,0.0,0.0,0.0,1.25,video_viral_guion

@@ -1,0 +1,33 @@
+{
+  "clasificacion_categoria_nlp": {
+    "tree_stratified": {
+      "accuracy_mean": 1.0,
+      "accuracy_std": 0.0,
+      "f1_macro_mean": 1.0,
+      "f1_macro_std": 0.0
+    },
+    "tree_group": {
+      "accuracy_mean": 0.2523,
+      "accuracy_std": 0.0712,
+      "f1_macro_mean": 0.1879,
+      "f1_macro_std": 0.0714
+    },
+    "mlp_stratified": {
+      "accuracy_mean": 1.0,
+      "accuracy_std": 0.0,
+      "f1_macro_mean": 1.0,
+      "f1_macro_std": 0.0
+    },
+    "mlp_group": {
+      "accuracy_mean": 0.3045,
+      "accuracy_std": 0.1596,
+      "f1_macro_mean": 0.2331,
+      "f1_macro_std": 0.1523
+    }
+  },
+  "reglas_arbol_texto_depth5": "|--- me <= 0.097\n|   |--- no <= 0.116\n|   |   |--- votar <= 0.078\n|   |   |   |--- que <= 0.080\n|   |   |   |   |--- de voto <= 0.106\n|   |   |   |   |   |--- class: en_contra_restriccion\n|   |   |   |   |--- de voto >  0.106\n|   |   |   |   |   |--- class: a_favor_restriccion\n|   |   |   |--- que >  0.080\n|   |   |   |   |--- class: a_favor_restriccion\n|   |   |--- votar >  0.078\n|   |   |   |--- alumnos <= 0.271\n|   |   |   |   |--- puede <= 0.133\n|   |   |   |   |   |--- class: explica_regla\n|   |   |   |   |--- puede >  0.133\n|   |   |   |   |   |--- class: neutro_pregunta\n|   |   |   |--- alumnos >  0.271\n|   |   |   |   |--- class: en_contra_restriccion\n|   |--- no >  0.116\n|   |   |--- pueden votar <= 0.176\n|   |   |   |--- poder <= 0.126\n|   |   |   |   |--- yo pago <= 0.155\n|   |   |   |   |   |--- class: queja\n|   |   |   |   |--- yo pago >  0.155\n|   |   |   |   |   |--- class: en_contra_restriccion\n|   |   |   |--- poder >  0.126\n|   |   |   |   |--- class: a_favor_restriccion\n|   |   |--- pueden votar >  0.176\n|   |   |   |--- reglamento dice <= 0.194\n|   |   |   |   |--- alguien sabe <= 0.176\n|   |   |   |   |   |--- class: en_contra_restriccion\n|   |   |   |   |--- alguien sabe >  0.176\n|   |   |   |   |   |--- class: neutro_pregunta\n|   |   |   |--- reglamento dice >  0.194\n|   |   |   |   |--- class: explica_regla\n|--- me >  0.097\n|   |--- class: queja\n",
+  "modelo_regla_elegibilidad": {
+    "accuracy_ajuste": 0.9993,
+    "reglas_extraidas": "|--- dias_cuenta <= 42.0\n|   |--- cuenta_verificada <= 0.5\n|   |   |--- dias_cuenta <= 1.5\n|   |   |   |--- class: 0\n|   |   |--- dias_cuenta >  1.5\n|   |   |   |--- class: 0\n|   |--- cuenta_verificada >  0.5\n|   |   |--- class: 1\n|--- dias_cuenta >  42.0\n|   |--- class: 1\n"
+  }
+}
