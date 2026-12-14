@@ -1,0 +1,53 @@
+{
+  "clases": [
+    "incendio",
+    "inundacion",
+    "normal",
+    "terremoto",
+    "tornado",
+    "tsunami"
+  ],
+  "particion": {
+    "train": 1038,
+    "val": 222,
+    "test": 223
+  },
+  "modelos": {
+    "MobileNetV2": {
+      "modelo": "MobileNetV2",
+      "img_size": [
+        224,
+        224
+      ],
+      "test_accuracy": 0.8206,
+      "test_accuracy_keras": 0.8206,
+      "test_loss": 0.6518,
+      "macro_f1": 0.8257,
+      "tiempo_entrenamiento_s": 351.04,
+      "latencia_tflite_ms": 4.2,
+      "parametros": 2427846,
+      "peso_tflite_mb": 9.11,
+      "actualizado_utc": "2026-12-14T06:11:29.664605+00:00",
+      "total_imagenes": 1483,
+      "firma_dataset": "9c2e3430f90a79e8"
+    },
+    "CNN Propia": {
+      "modelo": "CNN Propia",
+      "img_size": [
+        128,
+        128
+      ],
+      "test_accuracy": 0.6054,
+      "test_accuracy_keras": 0.6054,
+      "test_loss": 1.2464,
+      "macro_f1": 0.5994,
+      "tiempo_entrenamiento_s": 433.65,
+      "latencia_tflite_ms": 2.34,
+      "parametros": 139526,
+      "peso_tflite_mb": 0.53,
+      "actualizado_utc": "2026-12-14T06:18:47.503233+00:00",
+      "total_imagenes": 1483,
+      "firma_dataset": "9c2e3430f90a79e8"
+    }
+  }
+}

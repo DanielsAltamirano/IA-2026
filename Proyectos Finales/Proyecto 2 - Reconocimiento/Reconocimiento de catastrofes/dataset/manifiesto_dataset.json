@@ -1,0 +1,14 @@
+{
+  "generado_utc": "2026-12-14T06:04:34.552428+00:00",
+  "objetivo_por_clase": 250,
+  "clases": {
+    "incendio": 250,
+    "inundacion": 250,
+    "normal": 250,
+    "terremoto": 250,
+    "tornado": 233,
+    "tsunami": 250
+  },
+  "total_imagenes": 1483,
+  "peso_total_mb": 31.12
+}

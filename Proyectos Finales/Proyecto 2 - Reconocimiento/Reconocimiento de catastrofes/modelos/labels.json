@@ -1,0 +1,72 @@
+{
+  "clases": [
+    "incendio",
+    "inundacion",
+    "normal",
+    "terremoto",
+    "tornado",
+    "tsunami"
+  ],
+  "detalle": {
+    "incendio": {
+      "nombre": "Incendio",
+      "severidad": "Alerta Crítica",
+      "es_catastrofe": true,
+      "color_rgb": [
+        255,
+        69,
+        58
+      ]
+    },
+    "inundacion": {
+      "nombre": "Inundación",
+      "severidad": "Alerta Alta",
+      "es_catastrofe": true,
+      "color_rgb": [
+        50,
+        173,
+        230
+      ]
+    },
+    "normal": {
+      "nombre": "Sin catástrofe",
+      "severidad": "Escena Segura",
+      "es_catastrofe": false,
+      "color_rgb": [
+        48,
+        209,
+        88
+      ]
+    },
+    "terremoto": {
+      "nombre": "Terremoto",
+      "severidad": "Alerta Crítica",
+      "es_catastrofe": true,
+      "color_rgb": [
+        255,
+        159,
+        10
+      ]
+    },
+    "tornado": {
+      "nombre": "Tornado",
+      "severidad": "Alerta Crítica",
+      "es_catastrofe": true,
+      "color_rgb": [
+        191,
+        90,
+        242
+      ]
+    },
+    "tsunami": {
+      "nombre": "Tsunami",
+      "severidad": "Alerta Crítica",
+      "es_catastrofe": true,
+      "color_rgb": [
+        10,
+        132,
+        255
+      ]
+    }
+  }
+}
