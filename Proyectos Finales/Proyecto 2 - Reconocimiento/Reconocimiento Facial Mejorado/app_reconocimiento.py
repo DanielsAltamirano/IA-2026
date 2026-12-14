@@ -44,6 +44,14 @@ PALETA = {
 
 FUENTE_UI = "Segoe UI"
 
+ETIQUETA_A_MODELO = {
+    "CNN": "CNN",
+    "LBPH": "LBPH",
+    "Eigen": "Eigenfaces",
+    "Fisher": "Fisherfaces",
+}
+MODELO_A_ETIQUETA = {v: k for k, v in ETIQUETA_A_MODELO.items()}
+
 
 def _cargar_fuente_pil(tamano: int, negrita: bool = False) -> ImageFont.ImageFont:
     """Carga Segoe UI desde Windows para dibujar etiquetas nítidas con acentos y ñ."""
@@ -61,8 +69,8 @@ def _cargar_fuente_pil(tamano: int, negrita: bool = False) -> ImageFont.ImageFon
     return ImageFont.load_default()
 
 
-def _crear_avatar_redondeado(ruta: Optional[Path], tamano: int = 40) -> Image.Image:
-    """Genera miniatura circular/redondeada a partir de la primera foto de la persona."""
+def _crear_avatar_redondeado(ruta: Optional[Path], tamano: int = 38) -> Image.Image:
+    """Genera miniatura redondeada a partir de la primera foto de la persona."""
     if ruta and ruta.exists():
         try:
             with Image.open(ruta) as img:
@@ -74,7 +82,7 @@ def _crear_avatar_redondeado(ruta: Optional[Path], tamano: int = 40) -> Image.Im
 
     mascara = Image.new("L", (tamano, tamano), 0)
     draw = ImageDraw.Draw(mascara)
-    draw.rounded_rectangle((0, 0, tamano - 1, tamano - 1), radius=12, fill=255)
+    draw.rounded_rectangle((0, 0, tamano - 1, tamano - 1), radius=11, fill=255)
 
     salida = Image.new("RGBA", (tamano, tamano), (0, 0, 0, 0))
     salida.paste(img_rgb, (0, 0), mascara)
@@ -82,40 +90,42 @@ def _crear_avatar_redondeado(ruta: Optional[Path], tamano: int = 40) -> Image.Im
 
 
 class AppReconocimientoFacial(ctk.CTk):
-    """Interfaz gráfica principal para reconocimiento, registro y gestión de rostros."""
+    """Interfaz gráfica responsiva para reconocimiento facial con CNN propia y modelos clásicos."""
 
-    def __init__(self, abrir_camara_al_inicio: bool = True) -> None:
+    def __init__(
+        self,
+        abrir_camara_al_inicio: bool = True,
+        tamano_inicial: Optional[Tuple[int, int]] = None,
+    ) -> None:
         super().__init__()
 
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("blue")
 
-        self.title("Reconocimiento Facial")
-        self._configurar_ventana()
+        self.title("Reconocimiento Facial — CNN Propia")
+        self._configurar_ventana(tamano_inicial)
         self.configure(fg_color=PALETA["fondo"])
 
-        self.motor = MotorReconocimiento(BASE_DIR)
+        # Arranque instantáneo: diferimos la carga de TensorFlow/Keras a un hilo secundario
+        self.motor = MotorReconocimiento(BASE_DIR, cargar_en_inicio=False)
 
-        # Estado de cámara y ciclo de video
         self.cap: Optional[cv.VideoCapture] = None
         self.camara_activa = True
         self.camara_disponible = False
         self.modo_espejo = True
         self._cerrando = False
 
-        # Estado de tareas en segundo plano y captura guiada
-        self._ocupado_async = False
+        self._ocupado_async = True
         self._capturando = False
         self._captura_nombre = ""
-        self._captura_meta = 60
+        self._captura_meta = 120
         self._captura_actual = 0
         self._ultimo_guardado_ts = 0.0
         self._frames_borrosos_seguidos = 0
         self._aviso_nitidez = ""
 
-        # Cache de recursos visuales en memoria para no releer miniaturas desde Drive
-        self._fuente_etiqueta = _cargar_fuente_pil(15, negrita=True)
-        self._fuente_hud = _cargar_fuente_pil(14, negrita=True)
+        self._fuente_etiqueta = _cargar_fuente_pil(14, negrita=True)
+        self._fuente_hud = _cargar_fuente_pil(13, negrita=True)
         self._avatar_pil_cache: Dict[Tuple[str, str], Image.Image] = {}
         self._avatar_ctk_refs: List[ctk.CTkImage] = []
         self._img_video_ref: Optional[ctk.CTkImage] = None
@@ -123,57 +133,57 @@ class AppReconocimientoFacial(ctk.CTk):
         self._switches_personas: List[ctk.CTkSwitch] = []
         self._botones_eliminar: List[ctk.CTkButton] = []
         self._serial_lista = 0
+        self._after_video_id: Optional[str] = None
 
         self._construir_interfaz()
         self._sincronizar_controles_modelo()
-        self._refrescar_lista_async()
+        self._aplicar_estado_controles()
+        self._actualizar_pill_estado("⟳ Cargando CNN...")
 
         if abrir_camara_al_inicio:
             self._iniciar_camara()
 
-        if self.motor.necesita_entrenar(self.motor.tipo_modelo):
-            self.after(
-                250,
-                lambda: self._lanzar_entrenamiento(
-                    f"Actualizando {self.motor.tipo_modelo}...",
-                    solo_modelo=self.motor.tipo_modelo,
-                ),
-            )
-
+        self.after(40, self._iniciar_carga_asincrona)
         self.protocol("WM_DELETE_WINDOW", self._al_cerrar)
-        self.after(30, self._bucle_video)
+        self._after_video_id = self.after(30, self._bucle_video)
 
-    def _configurar_ventana(self) -> None:
+    def _configurar_ventana(self, tamano_inicial: Optional[Tuple[int, int]]) -> None:
         sw = self.winfo_screenwidth()
         sh = self.winfo_screenheight()
-        w = min(1260, max(1060, int(sw * 0.84)))
-        h = min(800, max(680, int(sh * 0.84)))
+        if tamano_inicial is not None:
+            w, h = tamano_inicial
+        else:
+            w = min(1240, max(880, int(sw * 0.88)))
+            h = min(760, max(560, int(sh * 0.85)))
+
+        self.compacto = (w <= 1120 or h <= 670 or sw <= 1400 or sh <= 820)
         x = max(0, (sw - w) // 2)
-        y = max(0, (sh - h) // 2)
+        y = max(0, (sh - h) // 2 - 12)
         self.geometry(f"{w}x{h}+{x}+{y}")
-        self.minsize(1040, 660)
+        self.minsize(860, 560)
 
     # ------------------------------------------------------------------
-    # Construcción de interfaz estilo Apple / Google
+    # Construcción de interfaz responsiva (Laptop + Monitor grande)
     # ------------------------------------------------------------------
     def _construir_interfaz(self) -> None:
+        pad_ext = 14 if self.compacto else 20
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
 
-        self._construir_header()
+        self._construir_header(pad_ext)
 
         contenido = ctk.CTkFrame(self, fg_color="transparent")
-        contenido.grid(row=1, column=0, sticky="nsew", padx=20, pady=(4, 20))
+        contenido.grid(row=1, column=0, sticky="nsew", padx=pad_ext, pady=(2, pad_ext))
         contenido.grid_columnconfigure(0, weight=1)
         contenido.grid_columnconfigure(1, weight=0)
         contenido.grid_rowconfigure(0, weight=1)
 
         self._construir_panel_video(contenido)
-        self._construir_panel_lateral(contenido)
+        self._construir_panel_lateral_tabulado(contenido)
 
-    def _construir_header(self) -> None:
-        header = ctk.CTkFrame(self, fg_color="transparent", height=58)
-        header.grid(row=0, column=0, sticky="ew", padx=22, pady=(14, 8))
+    def _construir_header(self, pad_ext: int) -> None:
+        header = ctk.CTkFrame(self, fg_color="transparent")
+        header.grid(row=0, column=0, sticky="ew", padx=pad_ext + 2, pady=(10 if self.compacto else 14, 6))
         header.grid_columnconfigure(0, weight=1)
 
         bloque_titulo = ctk.CTkFrame(header, fg_color="transparent")
@@ -182,14 +192,14 @@ class AppReconocimientoFacial(ctk.CTk):
         ctk.CTkLabel(
             bloque_titulo,
             text="Reconocimiento Facial",
-            font=(FUENTE_UI, 22, "bold"),
+            font=(FUENTE_UI, 19 if self.compacto else 22, "bold"),
             text_color=PALETA["texto"],
         ).grid(row=0, column=0, sticky="w")
 
         ctk.CTkLabel(
             bloque_titulo,
-            text="Rasgos faciales en tiempo real · Resistente a barba, lentes y luz",
-            font=(FUENTE_UI, 12),
+            text="CNN propia desde cero (Keras) · Detección Haar multifacial",
+            font=(FUENTE_UI, 11 if self.compacto else 12),
             text_color=PALETA["texto_sec"],
         ).grid(row=1, column=0, sticky="w")
 
@@ -201,17 +211,17 @@ class AppReconocimientoFacial(ctk.CTk):
             fg_color=PALETA["tarjeta"],
             border_width=1,
             border_color=PALETA["borde"],
-            corner_radius=16,
+            corner_radius=14,
         )
-        self.pill_estado.pack(side="left", padx=(0, 12))
+        self.pill_estado.pack(side="left", padx=(0, 10))
 
         self.lbl_estado_top = ctk.CTkLabel(
             self.pill_estado,
-            text="● En vivo · SFace",
-            font=(FUENTE_UI, 12, "bold"),
-            text_color=PALETA["verde"],
-            padx=14,
-            pady=6,
+            text="⟳ Cargando CNN...",
+            font=(FUENTE_UI, 11 if self.compacto else 12, "bold"),
+            text_color=PALETA["ambar"],
+            padx=12,
+            pady=5,
         )
         self.lbl_estado_top.pack()
 
@@ -219,32 +229,35 @@ class AppReconocimientoFacial(ctk.CTk):
             controles_der,
             values=["Oscuro", "Claro"],
             command=self._cambiar_tema,
-            font=(FUENTE_UI, 12, "bold"),
-            corner_radius=12,
-            height=32,
-            width=140,
+            font=(FUENTE_UI, 11 if self.compacto else 12, "bold"),
+            corner_radius=11,
+            height=30,
+            width=126,
         )
         self.seg_tema.set("Oscuro")
         self.seg_tema.pack(side="left")
 
     def _construir_panel_video(self, parent: ctk.CTkFrame) -> None:
+        gap = 12 if self.compacto else 16
+        pad_in = 10 if self.compacto else 14
+
         tarjeta = ctk.CTkFrame(
             parent,
             fg_color=PALETA["tarjeta"],
             border_width=1,
             border_color=PALETA["borde"],
-            corner_radius=20,
+            corner_radius=18,
         )
-        tarjeta.grid(row=0, column=0, sticky="nsew", padx=(0, 16))
+        tarjeta.grid(row=0, column=0, sticky="nsew", padx=(0, gap))
         tarjeta.grid_columnconfigure(0, weight=1)
         tarjeta.grid_rowconfigure(0, weight=1)
 
         self.marco_video = ctk.CTkFrame(
             tarjeta,
             fg_color=PALETA["video_bg"],
-            corner_radius=16,
+            corner_radius=14,
         )
-        self.marco_video.grid(row=0, column=0, sticky="nsew", padx=14, pady=(14, 10))
+        self.marco_video.grid(row=0, column=0, sticky="nsew", padx=pad_in, pady=(pad_in, 8))
         self.marco_video.grid_columnconfigure(0, weight=1)
         self.marco_video.grid_rowconfigure(0, weight=1)
 
@@ -255,25 +268,24 @@ class AppReconocimientoFacial(ctk.CTk):
         ctk.CTkLabel(
             self.panel_sin_camara,
             text="Cámara no disponible",
-            font=(FUENTE_UI, 18, "bold"),
+            font=(FUENTE_UI, 17, "bold"),
             text_color="#F5F5F7",
         ).pack(pady=(0, 6))
-        self.lbl_motivo_camara = ctk.CTkLabel(
+        ctk.CTkLabel(
             self.panel_sin_camara,
             text="Conecta una cámara web o cierra otra app que la esté usando.",
-            font=(FUENTE_UI, 13),
+            font=(FUENTE_UI, 12),
             text_color="#98989F",
-        )
-        self.lbl_motivo_camara.pack(pady=(0, 14))
+        ).pack(pady=(0, 12))
         ctk.CTkButton(
             self.panel_sin_camara,
             text="Reintentar cámara",
             command=self._iniciar_camara,
             fg_color=PALETA["acento"],
             hover_color=PALETA["acento_hover"],
-            corner_radius=12,
-            height=36,
-            font=(FUENTE_UI, 13, "bold"),
+            corner_radius=11,
+            height=34,
+            font=(FUENTE_UI, 12, "bold"),
         ).pack()
 
         # Barra de captura guiada (visible solo durante registro)
@@ -282,18 +294,18 @@ class AppReconocimientoFacial(ctk.CTk):
             fg_color=PALETA["subtarjeta"],
             border_width=1,
             border_color=PALETA["borde"],
-            corner_radius=14,
+            corner_radius=13,
         )
         self.banner_captura.grid_columnconfigure(0, weight=1)
 
         fila_cap_top = ctk.CTkFrame(self.banner_captura, fg_color="transparent")
-        fila_cap_top.grid(row=0, column=0, sticky="ew", padx=14, pady=(10, 4))
+        fila_cap_top.grid(row=0, column=0, sticky="ew", padx=12, pady=(8, 4))
         fila_cap_top.grid_columnconfigure(0, weight=1)
 
         self.lbl_guia_captura = ctk.CTkLabel(
             fila_cap_top,
             text="Capturando rostro...",
-            font=(FUENTE_UI, 13, "bold"),
+            font=(FUENTE_UI, 12, "bold"),
             text_color=PALETA["texto"],
             anchor="w",
         )
@@ -301,8 +313,8 @@ class AppReconocimientoFacial(ctk.CTk):
 
         self.lbl_contador_captura = ctk.CTkLabel(
             fila_cap_top,
-            text="0 / 60",
-            font=(FUENTE_UI, 13, "bold"),
+            text="0 / 120",
+            font=(FUENTE_UI, 12, "bold"),
             text_color=PALETA["acento"],
         )
         self.lbl_contador_captura.grid(row=0, column=1, sticky="e", padx=(8, 10))
@@ -311,29 +323,29 @@ class AppReconocimientoFacial(ctk.CTk):
             fila_cap_top,
             text="Cancelar",
             command=self._cancelar_captura,
-            width=84,
-            height=28,
-            corner_radius=10,
+            width=78,
+            height=26,
+            corner_radius=9,
             fg_color=PALETA["rojo_fondo"],
             hover_color=PALETA["rojo_hover"],
             text_color=PALETA["rojo"],
-            font=(FUENTE_UI, 12, "bold"),
+            font=(FUENTE_UI, 11, "bold"),
         ).grid(row=0, column=2, sticky="e")
 
         self.barra_captura = ctk.CTkProgressBar(
             self.banner_captura,
-            height=8,
+            height=7,
             corner_radius=4,
             progress_color=PALETA["acento"],
         )
-        self.barra_captura.grid(row=1, column=0, sticky="ew", padx=14, pady=(2, 10))
+        self.barra_captura.grid(row=1, column=0, sticky="ew", padx=12, pady=(2, 8))
         self.barra_captura.set(0)
 
-        # Dock inferior con controles de cámara
         dock = ctk.CTkFrame(tarjeta, fg_color="transparent")
-        dock.grid(row=2, column=0, sticky="ew", padx=16, pady=(2, 14))
+        dock.grid(row=2, column=0, sticky="ew", padx=pad_in, pady=(0, pad_in))
         dock.grid_columnconfigure(2, weight=1)
 
+        btn_w = 122 if self.compacto else 134
         self.btn_pausa = ctk.CTkButton(
             dock,
             text="Pausar cámara",
@@ -341,23 +353,23 @@ class AppReconocimientoFacial(ctk.CTk):
             fg_color=PALETA["btn_sec"],
             hover_color=PALETA["btn_sec_hover"],
             text_color=PALETA["texto"],
-            corner_radius=12,
-            height=34,
-            width=136,
+            corner_radius=11,
+            height=32,
+            width=btn_w,
             font=(FUENTE_UI, 12, "bold"),
         )
         self.btn_pausa.grid(row=0, column=0, padx=(0, 8))
 
         self.btn_espejo = ctk.CTkButton(
             dock,
-            text="Espejo: Activado",
+            text="Espejo: Sí",
             command=self._alternar_espejo,
             fg_color=PALETA["btn_sec"],
             hover_color=PALETA["btn_sec_hover"],
             text_color=PALETA["texto"],
-            corner_radius=12,
-            height=34,
-            width=136,
+            corner_radius=11,
+            height=32,
+            width=102,
             font=(FUENTE_UI, 12, "bold"),
         )
         self.btn_espejo.grid(row=0, column=1)
@@ -365,217 +377,226 @@ class AppReconocimientoFacial(ctk.CTk):
         self.lbl_resumen_dataset = ctk.CTkLabel(
             dock,
             text="Cargando dataset...",
-            font=(FUENTE_UI, 12),
+            font=(FUENTE_UI, 11 if self.compacto else 12),
             text_color=PALETA["texto_sec"],
             anchor="e",
         )
         self.lbl_resumen_dataset.grid(row=0, column=2, sticky="e")
 
-    def _construir_panel_lateral(self, parent: ctk.CTkFrame) -> None:
-        sidebar = ctk.CTkFrame(parent, fg_color="transparent", width=405)
-        sidebar.grid(row=0, column=1, sticky="nsew")
-        sidebar.grid_propagate(False)
-        sidebar.grid_columnconfigure(0, weight=1)
-        sidebar.grid_rowconfigure(1, weight=1)
-
-        self._construir_card_registro(sidebar)
-        self._construir_card_personas(sidebar)
-        self._construir_card_modelo(sidebar)
-
-    def _construir_card_registro(self, parent: ctk.CTkFrame) -> None:
-        card = ctk.CTkFrame(
+    def _construir_panel_lateral_tabulado(self, parent: ctk.CTkFrame) -> None:
+        ancho_sidebar = 335 if self.compacto else 385
+        sidebar = ctk.CTkFrame(
             parent,
             fg_color=PALETA["tarjeta"],
             border_width=1,
             border_color=PALETA["borde"],
             corner_radius=18,
+            width=ancho_sidebar,
         )
-        card.grid(row=0, column=0, sticky="ew", pady=(0, 12))
-        card.grid_columnconfigure(0, weight=1)
+        sidebar.grid(row=0, column=1, sticky="nsew")
+        sidebar.grid_propagate(False)
+        sidebar.grid_columnconfigure(0, weight=1)
+        sidebar.grid_rowconfigure(0, weight=1)
+
+        self.tabs = ctk.CTkTabview(
+            sidebar,
+            fg_color="transparent",
+            segmented_button_fg_color=PALETA["subtarjeta"],
+            segmented_button_selected_color=PALETA["acento"],
+            segmented_button_selected_hover_color=PALETA["acento_hover"],
+            corner_radius=14,
+        )
+        self.tabs.grid(row=0, column=0, sticky="nsew", padx=10, pady=(4, 10))
+        self.tabs.add("Personas")
+        self.tabs.add("Modelo IA")
+
+        self._construir_tab_personas(self.tabs.tab("Personas"))
+        self._construir_tab_modelo(self.tabs.tab("Modelo IA"))
+
+    def _construir_tab_personas(self, tab: ctk.CTkFrame) -> None:
+        tab.grid_columnconfigure(0, weight=1)
+        tab.grid_rowconfigure(1, weight=1)
+
+        # Subtarjeta compacta de alta por nombre
+        reg_card = ctk.CTkFrame(
+            tab,
+            fg_color=PALETA["subtarjeta"],
+            border_width=1,
+            border_color=PALETA["borde"],
+            corner_radius=14,
+        )
+        reg_card.grid(row=0, column=0, sticky="ew", padx=4, pady=(4, 10))
+        reg_card.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(
-            card,
+            reg_card,
             text="Registrar nueva persona",
-            font=(FUENTE_UI, 15, "bold"),
+            font=(FUENTE_UI, 13 if self.compacto else 14, "bold"),
             text_color=PALETA["texto"],
-        ).grid(row=0, column=0, sticky="w", padx=16, pady=(14, 8))
+        ).grid(row=0, column=0, sticky="w", padx=12, pady=(10, 6))
 
         self.entry_nombre = ctk.CTkEntry(
-            card,
+            reg_card,
             placeholder_text="Nombre completo (ej. Sofía)",
-            height=38,
-            corner_radius=12,
-            font=(FUENTE_UI, 13),
+            height=34,
+            corner_radius=10,
+            font=(FUENTE_UI, 12),
             border_width=1,
         )
-        self.entry_nombre.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 10))
+        self.entry_nombre.grid(row=1, column=0, sticky="ew", padx=12, pady=(0, 8))
         self.entry_nombre.bind("<Return>", lambda _e: self._iniciar_captura())
 
-        fila_muestras = ctk.CTkFrame(card, fg_color="transparent")
-        fila_muestras.grid(row=2, column=0, sticky="ew", padx=16, pady=(0, 10))
-        fila_muestras.grid_columnconfigure(0, weight=1)
+        fila_m = ctk.CTkFrame(reg_card, fg_color="transparent")
+        fila_m.grid(row=2, column=0, sticky="ew", padx=12, pady=(0, 8))
+        fila_m.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(
-            fila_muestras,
-            text="Muestras a capturar",
-            font=(FUENTE_UI, 12),
+            fila_m,
+            text="Muestras",
+            font=(FUENTE_UI, 11),
             text_color=PALETA["texto_sec"],
         ).grid(row=0, column=0, sticky="w")
 
         self.seg_muestras = ctk.CTkSegmentedButton(
-            fila_muestras,
-            values=["60", "120", "200"],
-            height=28,
-            width=165,
-            corner_radius=10,
-            font=(FUENTE_UI, 12, "bold"),
+            fila_m,
+            values=["80", "120", "180"],
+            height=26,
+            width=145,
+            corner_radius=9,
+            font=(FUENTE_UI, 11, "bold"),
         )
-        self.seg_muestras.set("60")
+        self.seg_muestras.set("120")
         self.seg_muestras.grid(row=0, column=1, sticky="e")
 
         self.btn_capturar = ctk.CTkButton(
-            card,
+            reg_card,
             text="Capturar rostro",
             command=self._iniciar_captura,
             fg_color=PALETA["acento"],
             hover_color=PALETA["acento_hover"],
-            height=38,
-            corner_radius=12,
-            font=(FUENTE_UI, 13, "bold"),
+            height=34,
+            corner_radius=10,
+            font=(FUENTE_UI, 12, "bold"),
         )
-        self.btn_capturar.grid(row=3, column=0, sticky="ew", padx=16, pady=(0, 8))
+        self.btn_capturar.grid(row=3, column=0, sticky="ew", padx=12, pady=(0, 6))
 
         self.lbl_aviso_registro = ctk.CTkLabel(
-            card,
-            text="60 muestras bastan con rasgos faciales (gira suave al capturar).",
-            font=(FUENTE_UI, 11),
+            reg_card,
+            text="Varía ángulos, distancia y expresión al capturar.",
+            font=(FUENTE_UI, 10 if self.compacto else 11),
             text_color=PALETA["texto_sec"],
             anchor="w",
         )
-        self.lbl_aviso_registro.grid(row=4, column=0, sticky="ew", padx=16, pady=(0, 12))
+        self.lbl_aviso_registro.grid(row=4, column=0, sticky="ew", padx=12, pady=(0, 9))
 
-    def _construir_card_personas(self, parent: ctk.CTkFrame) -> None:
-        card = ctk.CTkFrame(
-            parent,
-            fg_color=PALETA["tarjeta"],
-            border_width=1,
-            border_color=PALETA["borde"],
-            corner_radius=18,
-        )
-        card.grid(row=1, column=0, sticky="nsew", pady=(0, 12))
-        card.grid_columnconfigure(0, weight=1)
-        card.grid_rowconfigure(1, weight=1)
+        # Lista amplia con scroll para usuarios registrados
+        lista_wrap = ctk.CTkFrame(tab, fg_color="transparent")
+        lista_wrap.grid(row=1, column=0, sticky="nsew", padx=2)
+        lista_wrap.grid_columnconfigure(0, weight=1)
+        lista_wrap.grid_rowconfigure(1, weight=1)
 
-        cabecera = ctk.CTkFrame(card, fg_color="transparent")
-        cabecera.grid(row=0, column=0, sticky="ew", padx=16, pady=(14, 6))
-        cabecera.grid_columnconfigure(0, weight=1)
+        cab = ctk.CTkFrame(lista_wrap, fg_color="transparent")
+        cab.grid(row=0, column=0, sticky="ew", padx=6, pady=(0, 4))
+        cab.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(
-            cabecera,
+            cab,
             text="Personas registradas",
-            font=(FUENTE_UI, 15, "bold"),
+            font=(FUENTE_UI, 13 if self.compacto else 14, "bold"),
             text_color=PALETA["texto"],
         ).grid(row=0, column=0, sticky="w")
 
         self.badge_personas = ctk.CTkLabel(
-            cabecera,
+            cab,
             text="0",
-            font=(FUENTE_UI, 12, "bold"),
+            font=(FUENTE_UI, 11, "bold"),
             fg_color=PALETA["subtarjeta"],
             text_color=PALETA["texto_sec"],
-            corner_radius=10,
-            padx=10,
-            pady=2,
+            corner_radius=9,
+            padx=9,
+            pady=1,
         )
         self.badge_personas.grid(row=0, column=1, sticky="e")
 
-        self.scroll_personas = ctk.CTkScrollableFrame(
-            card,
-            fg_color="transparent",
-            corner_radius=12,
-        )
-        self.scroll_personas.grid(row=1, column=0, sticky="nsew", padx=8, pady=(0, 10))
+        self.scroll_personas = ctk.CTkScrollableFrame(lista_wrap, fg_color="transparent")
+        self.scroll_personas.grid(row=1, column=0, sticky="nsew")
         self.scroll_personas.grid_columnconfigure(0, weight=1)
 
-    def _construir_card_modelo(self, parent: ctk.CTkFrame) -> None:
-        card = ctk.CTkFrame(
-            parent,
-            fg_color=PALETA["tarjeta"],
+    def _construir_tab_modelo(self, tab: ctk.CTkFrame) -> None:
+        tab.grid_columnconfigure(0, weight=1)
+
+        card_alg = ctk.CTkFrame(
+            tab,
+            fg_color=PALETA["subtarjeta"],
             border_width=1,
             border_color=PALETA["borde"],
-            corner_radius=18,
+            corner_radius=14,
         )
-        card.grid(row=2, column=0, sticky="ew")
-        card.grid_columnconfigure(0, weight=1)
+        card_alg.grid(row=0, column=0, sticky="ew", padx=4, pady=(4, 10))
+        card_alg.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(
-            card,
-            text="Modelo y sensibilidad",
-            font=(FUENTE_UI, 15, "bold"),
+            card_alg,
+            text="Algoritmo de reconocimiento",
+            font=(FUENTE_UI, 13 if self.compacto else 14, "bold"),
             text_color=PALETA["texto"],
-        ).grid(row=0, column=0, sticky="w", padx=16, pady=(14, 8))
+        ).grid(row=0, column=0, sticky="w", padx=12, pady=(12, 8))
 
         self.seg_modelo = ctk.CTkSegmentedButton(
-            card,
-            values=["SFace", "LBPH", "Eigenfaces", "Fisherfaces"],
+            card_alg,
+            values=["CNN", "LBPH", "Eigen", "Fisher"],
             command=self._al_cambiar_modelo,
-            height=32,
-            corner_radius=11,
+            height=30,
+            corner_radius=10,
             font=(FUENTE_UI, 11, "bold"),
         )
-        self.seg_modelo.set(self.motor.tipo_modelo)
-        self.seg_modelo.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 10))
+        self.seg_modelo.set(MODELO_A_ETIQUETA[self.motor.tipo_modelo])
+        self.seg_modelo.grid(row=1, column=0, sticky="ew", padx=12, pady=(0, 10))
 
-        fila_umbral = ctk.CTkFrame(card, fg_color="transparent")
-        fila_umbral.grid(row=2, column=0, sticky="ew", padx=16)
-        fila_umbral.grid_columnconfigure(0, weight=1)
+        fila_u = ctk.CTkFrame(card_alg, fg_color="transparent")
+        fila_u.grid(row=2, column=0, sticky="ew", padx=12)
+        fila_u.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(
-            fila_umbral,
-            text="Umbral de reconocimiento",
+            fila_u,
+            text="Umbral de aceptación",
             font=(FUENTE_UI, 12),
             text_color=PALETA["texto_sec"],
         ).grid(row=0, column=0, sticky="w")
 
         self.lbl_umbral_val = ctk.CTkLabel(
-            fila_umbral,
-            text="0.38",
+            fila_u,
+            text="75%",
             font=(FUENTE_UI, 12, "bold"),
             text_color=PALETA["acento"],
         )
         self.lbl_umbral_val.grid(row=0, column=1, sticky="e")
 
         self.slider_umbral = ctk.CTkSlider(
-            card,
-            from_=0.22,
-            to=0.65,
+            card_alg,
+            from_=0.50,
+            to=0.95,
             command=self._al_mover_umbral,
             height=16,
             button_color=PALETA["acento"],
             progress_color=PALETA["acento"],
         )
-        self.slider_umbral.grid(row=3, column=0, sticky="ew", padx=16, pady=(4, 0))
+        self.slider_umbral.grid(row=3, column=0, sticky="ew", padx=12, pady=(4, 0))
 
-        leyenda = ctk.CTkFrame(card, fg_color="transparent")
-        leyenda.grid(row=4, column=0, sticky="ew", padx=16, pady=(2, 10))
+        leyenda = ctk.CTkFrame(card_alg, fg_color="transparent")
+        leyenda.grid(row=4, column=0, sticky="ew", padx=12, pady=(2, 10))
         leyenda.grid_columnconfigure(0, weight=1)
         self.lbl_leyenda_izq = ctk.CTkLabel(
-            leyenda,
-            text="Más flexible",
-            font=(FUENTE_UI, 10),
-            text_color=PALETA["texto_sec"],
+            leyenda, text="Más flexible", font=(FUENTE_UI, 10), text_color=PALETA["texto_sec"]
         )
         self.lbl_leyenda_izq.grid(row=0, column=0, sticky="w")
         self.lbl_leyenda_der = ctk.CTkLabel(
-            leyenda,
-            text="Más estricto",
-            font=(FUENTE_UI, 10),
-            text_color=PALETA["texto_sec"],
+            leyenda, text="Más estricto", font=(FUENTE_UI, 10), text_color=PALETA["texto_sec"]
         )
         self.lbl_leyenda_der.grid(row=0, column=1, sticky="e")
 
         self.btn_reentrenar = ctk.CTkButton(
-            card,
+            card_alg,
             text="Reentrenar modelo activo",
             command=lambda: self._lanzar_entrenamiento(
                 f"Reentrenando {self.motor.tipo_modelo}...",
@@ -585,22 +606,97 @@ class AppReconocimientoFacial(ctk.CTk):
             hover_color=PALETA["btn_sec_hover"],
             text_color=PALETA["texto"],
             height=34,
-            corner_radius=12,
+            corner_radius=10,
             font=(FUENTE_UI, 12, "bold"),
         )
-        self.btn_reentrenar.grid(row=5, column=0, sticky="ew", padx=16, pady=(0, 6))
+        self.btn_reentrenar.grid(row=5, column=0, sticky="ew", padx=12, pady=(0, 6))
 
         self.lbl_estado_modelo = ctk.CTkLabel(
-            card,
-            text="Modelos listos",
+            card_alg,
+            text="Inicializando...",
             font=(FUENTE_UI, 11),
             text_color=PALETA["texto_sec"],
             anchor="w",
+            wraplength=290,
+            justify="left",
         )
-        self.lbl_estado_modelo.grid(row=6, column=0, sticky="ew", padx=16, pady=(0, 12))
+        self.lbl_estado_modelo.grid(row=6, column=0, sticky="ew", padx=12, pady=(0, 12))
+
+        # Tarjeta de métricas de la CNN propia
+        card_met = ctk.CTkFrame(
+            tab,
+            fg_color=PALETA["subtarjeta"],
+            border_width=1,
+            border_color=PALETA["borde"],
+            corner_radius=14,
+        )
+        card_met.grid(row=1, column=0, sticky="ew", padx=4)
+        card_met.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(
+            card_met,
+            text="Métricas del modelo (CNN propia)",
+            font=(FUENTE_UI, 13 if self.compacto else 14, "bold"),
+            text_color=PALETA["texto"],
+        ).grid(row=0, column=0, sticky="w", padx=12, pady=(10, 6))
+
+        self.lbl_metricas_cnn = ctk.CTkLabel(
+            card_met,
+            text="Sin métricas registradas aún.",
+            font=(FUENTE_UI, 11),
+            text_color=PALETA["texto_sec"],
+            justify="left",
+            anchor="w",
+        )
+        self.lbl_metricas_cnn.grid(row=1, column=0, sticky="ew", padx=12, pady=(0, 12))
 
     # ------------------------------------------------------------------
-    # Gestión de cámara y bucle de video en tiempo real
+    # Arranque diferido de TensorFlow + carga de lista sin congelar UI
+    # ------------------------------------------------------------------
+    def _iniciar_carga_asincrona(self) -> None:
+        def tarea() -> None:
+            personas, avatares = self._preparar_datos_lista()
+            if not self._cerrando:
+                self.after(0, lambda p=personas, av=avatares: self._aplicar_lista_personas(p, av))
+
+            if self.motor.necesita_entrenar("CNN"):
+                self._notificar_estado_async("Entrenando CNN propia inicial...")
+                resumen = self.motor.entrenar(
+                    callback_estado=lambda m: self._notificar_estado_async(m),
+                    solo_modelo="CNN",
+                )
+            else:
+                ok = self.motor.cargar_modelo_activo(self.motor.tipo_modelo)
+                if not ok and any(p.activo and p.total_fotos > 0 for p in personas):
+                    # Si solo hay 1 persona activa o falta archivo, cae a LBPH o entrena
+                    activas = [p for p in personas if p.activo and p.total_fotos > 0]
+                    modelo_fallback = "LBPH" if len(activas) == 1 else self.motor.tipo_modelo
+                    self.motor.tipo_modelo = modelo_fallback
+                    resumen = self.motor.entrenar(
+                        callback_estado=lambda m: self._notificar_estado_async(m),
+                        solo_modelo=modelo_fallback,
+                    )
+                else:
+                    resumen = ResumenEntrenamiento(
+                        exito=True,
+                        mensaje=f"{self.motor.tipo_modelo} listo",
+                        personas_activas=sum(1 for p in personas if p.activo and p.total_fotos > 0),
+                        total_imagenes=sum(p.total_fotos for p in personas if p.activo),
+                        modelos_entrenados=[self.motor.tipo_modelo],
+                        tiempo_seg=0.0,
+                    )
+
+            personas2, avatares2 = self._preparar_datos_lista()
+            if not self._cerrando:
+                self.after(
+                    0,
+                    lambda r=resumen, p=personas2, av=avatares2: self._al_terminar_operacion(r, p, av),
+                )
+
+        threading.Thread(target=tarea, daemon=True).start()
+
+    # ------------------------------------------------------------------
+    # Gestión de cámara y bucle de video fluido
     # ------------------------------------------------------------------
     def _iniciar_camara(self) -> None:
         self._liberar_camara()
@@ -644,12 +740,20 @@ class AppReconocimientoFacial(ctk.CTk):
 
     def _alternar_espejo(self) -> None:
         self.modo_espejo = not self.modo_espejo
-        self.btn_espejo.configure(
-            text="Espejo: Activado" if self.modo_espejo else "Espejo: Desactivado"
-        )
+        self.btn_espejo.configure(text="Espejo: Sí" if self.modo_espejo else "Espejo: No")
 
     def _cambiar_tema(self, valor: str) -> None:
         ctk.set_appearance_mode("dark" if valor == "Oscuro" else "light")
+
+    def _escalar_para_render(self, frame_bgr) -> Tuple[object, float]:
+        """Limita el lienzo de dibujo a 960x540 máx para mantener fluidez en laptops."""
+        h, w = frame_bgr.shape[:2]
+        if w <= 960 and h <= 540:
+            return frame_bgr, 1.0
+        escala = min(960 / w, 540 / h)
+        nw = int(w * escala)
+        nh = int(h * escala)
+        return cv.resize(frame_bgr, (nw, nh), interpolation=cv.INTER_AREA), escala
 
     def _bucle_video(self) -> None:
         if self._cerrando:
@@ -674,25 +778,26 @@ class AppReconocimientoFacial(ctk.CTk):
 
                 self._mostrar_imagen_en_video(imagen_render)
 
-        self.after(28, self._bucle_video)
+        self._after_video_id = self.after(28, self._bucle_video)
 
     def _procesar_frame_captura(self, frame_bgr) -> Image.Image:
-        detecciones = self.motor.detectar_rostros_detallado(frame_bgr)
-        rgb = cv.cvtColor(frame_bgr, cv.COLOR_BGR2RGB)
+        gris = cv.cvtColor(frame_bgr, cv.COLOR_BGR2GRAY)
+        caras = self.motor.detectar_rostros(gris)
+        frame_vis, esc = self._escalar_para_render(frame_bgr)
+        rgb = cv.cvtColor(frame_vis, cv.COLOR_BGR2RGB)
         pil_img = Image.fromarray(rgb).convert("RGBA")
         overlay = Image.new("RGBA", pil_img.size, (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
 
-        if detecciones:
-            (x, y, w, h), face_row = detecciones[0]
+        if caras:
+            x, y, w, h = caras[0]
             ahora = time.monotonic()
-            roi_gris = cv.cvtColor(frame_bgr[y:y + h, x:x + w], cv.COLOR_BGR2GRAY)
+            roi_gris = gris[y:y + h, x:x + w]
             nitidez = calcular_nitidez(roi_gris)
 
             if ahora - self._ultimo_guardado_ts >= 0.13 and self._captura_actual < self._captura_meta:
                 if nitidez >= UMBRAL_NITIDEZ or self._frames_borrosos_seguidos >= 8:
-                    recorte = self.motor.extraer_recorte_captura(frame_bgr, face_row, (x, y, w, h))
-                    self.motor.gestor.guardar_rostro(self._captura_nombre, recorte)
+                    self.motor.gestor.guardar_rostro(self._captura_nombre, roi_gris)
                     self._captura_actual += 1
                     self._ultimo_guardado_ts = ahora
                     self._frames_borrosos_seguidos = 0
@@ -703,12 +808,15 @@ class AppReconocimientoFacial(ctk.CTk):
 
             self._dibujar_caja_rostro(
                 draw,
-                x, y, w, h,
+                int(x * esc), int(y * esc), int(w * esc), int(h * esc),
                 f"Capturando · {self._captura_actual}/{self._captura_meta}",
                 (10, 132, 255),
             )
-            for (ox, oy, ow, oh), _ in detecciones[1:]:
-                self._dibujar_caja_rostro(draw, ox, oy, ow, oh, "Ignorado", (142, 142, 147))
+            for (ox, oy, ow, oh) in caras[1:]:
+                self._dibujar_caja_rostro(
+                    draw, int(ox * esc), int(oy * esc), int(ow * esc), int(oh * esc),
+                    "Ignorado", (142, 142, 147),
+                )
 
         progreso = self._captura_actual / max(self._captura_meta, 1)
         if progreso < 0.25:
@@ -741,7 +849,8 @@ class AppReconocimientoFacial(ctk.CTk):
     def _dibujar_overlays_reconocimiento(
         self, frame_bgr, resultados: List[ResultadoRostro]
     ) -> Image.Image:
-        rgb = cv.cvtColor(frame_bgr, cv.COLOR_BGR2RGB)
+        frame_vis, esc = self._escalar_para_render(frame_bgr)
+        rgb = cv.cvtColor(frame_vis, cv.COLOR_BGR2RGB)
         pil_img = Image.fromarray(rgb).convert("RGBA")
         overlay = Image.new("RGBA", pil_img.size, (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
@@ -757,7 +866,11 @@ class AppReconocimientoFacial(ctk.CTk):
                 desconocidos += 1
                 color = (255, 69, 58)
                 etiqueta = "Desconocido"
-            self._dibujar_caja_rostro(draw, res.x, res.y, res.w, res.h, etiqueta, color)
+            self._dibujar_caja_rostro(
+                draw,
+                int(res.x * esc), int(res.y * esc), int(res.w * esc), int(res.h * esc),
+                etiqueta, color,
+            )
 
         total = len(resultados)
         if total == 0:
@@ -780,18 +893,18 @@ class AppReconocimientoFacial(ctk.CTk):
         bbox = draw.textbbox((0, 0), texto, font=self._fuente_hud)
         tw = bbox[2] - bbox[0]
         th = bbox[3] - bbox[1]
-        x0, y0 = 16, 16
-        pad_x, pad_y = 14, 8
+        x0, y0 = 12, 12
+        pad_x, pad_y = 12, 7
         draw.rounded_rectangle(
             (x0, y0, x0 + tw + pad_x * 2 + 16, y0 + th + pad_y * 2),
-            radius=14,
+            radius=13,
             fill=(16, 19, 26, 195),
             outline=(255, 255, 255, 35),
             width=1,
         )
         cy = y0 + pad_y + th // 2 + 1
-        draw.ellipse((x0 + 12, cy - 4, x0 + 20, cy + 4), fill=(*color_punto, 255))
-        draw.text((x0 + 28, y0 + pad_y - 1), texto, font=self._fuente_hud, fill=(245, 245, 247, 255))
+        draw.ellipse((x0 + 11, cy - 4, x0 + 19, cy + 4), fill=(*color_punto, 255))
+        draw.text((x0 + 26, y0 + pad_y - 1), texto, font=self._fuente_hud, fill=(245, 245, 247, 255))
 
     def _dibujar_caja_rostro(
         self,
@@ -805,8 +918,8 @@ class AppReconocimientoFacial(ctk.CTk):
     ) -> None:
         draw.rounded_rectangle((x, y, x + w, y + h), radius=10, outline=(*color, 110), width=1)
 
-        largo = max(14, min(w, h) // 4)
-        grosor = 4
+        largo = max(12, min(w, h) // 4)
+        grosor = 3
         c = (*color, 245)
         draw.line([(x, y + largo), (x, y), (x + largo, y)], fill=c, width=grosor)
         draw.line([(x + w - largo, y), (x + w, y), (x + w, y + largo)], fill=c, width=grosor)
@@ -816,22 +929,22 @@ class AppReconocimientoFacial(ctk.CTk):
         tb = draw.textbbox((0, 0), etiqueta, font=self._fuente_etiqueta)
         tw = tb[2] - tb[0]
         th = tb[3] - tb[1]
-        px, py = 10, 5
+        px, py = 9, 4
         pill_w = tw + px * 2
         pill_h = th + py * 2
         pill_x = max(8, x + (w - pill_w) // 2)
-        pill_y = y - pill_h - 8 if y - pill_h - 8 >= 8 else y + h + 8
+        pill_y = y - pill_h - 6 if y - pill_h - 6 >= 6 else y + h + 6
 
         draw.rounded_rectangle(
             (pill_x, pill_y, pill_x + pill_w, pill_y + pill_h),
-            radius=11,
+            radius=10,
             fill=(*color, 225),
         )
         draw.text((pill_x + px, pill_y + py - 1), etiqueta, font=self._fuente_etiqueta, fill=(255, 255, 255, 255))
 
     def _mostrar_imagen_en_video(self, img_rgb: Image.Image) -> None:
-        cw = max(320, self.marco_video.winfo_width() - 12)
-        ch = max(240, self.marco_video.winfo_height() - 12)
+        cw = max(300, self.marco_video.winfo_width() - 10)
+        ch = max(220, self.marco_video.winfo_height() - 10)
         iw, ih = img_rgb.size
         escala = min(cw / iw, ch / ih)
         nw = max(1, int(iw * escala))
@@ -842,7 +955,7 @@ class AppReconocimientoFacial(ctk.CTk):
         self.lbl_video.configure(image=ctk_img)
 
     # ------------------------------------------------------------------
-    # Flujo de captura de persona nueva o ampliación de dataset
+    # Captura de persona nueva o refuerzo de dataset
     # ------------------------------------------------------------------
     def _iniciar_captura(self) -> None:
         if self._capturando or self._ocupado_async:
@@ -878,7 +991,7 @@ class AppReconocimientoFacial(ctk.CTk):
         self._aviso_nitidez = ""
         self._capturando = True
 
-        self.banner_captura.grid(row=1, column=0, sticky="ew", padx=14, pady=(0, 8))
+        self.banner_captura.grid(row=1, column=0, sticky="ew", padx=10 if self.compacto else 14, pady=(0, 8))
         self.barra_captura.set(0)
         self._aplicar_estado_controles()
         self._actualizar_pill_estado()
@@ -909,7 +1022,7 @@ class AppReconocimientoFacial(ctk.CTk):
         self._aplicar_estado_controles()
         self._actualizar_pill_estado()
 
-        if capturadas >= 5:
+        if capturadas >= 10:
             self._lanzar_entrenamiento(
                 f"Entrenando {self.motor.tipo_modelo} con {nombre}...",
                 solo_modelo=self.motor.tipo_modelo,
@@ -924,10 +1037,9 @@ class AppReconocimientoFacial(ctk.CTk):
         )
 
     # ------------------------------------------------------------------
-    # Lista asíncrona de personas y operaciones de disco fuera del hilo UI
+    # Lista asíncrona y operaciones de disco fuera del hilo UI
     # ------------------------------------------------------------------
     def _preparar_datos_lista(self) -> Tuple[List[PersonaInfo], Dict[str, Image.Image]]:
-        """Ejecutar en hilo secundario: lee carpetas y prepara miniaturas PIL en caché."""
         personas = self.motor.gestor.listar_personas()
         avatares: Dict[str, Image.Image] = {}
         claves_vigentes = set()
@@ -935,12 +1047,10 @@ class AppReconocimientoFacial(ctk.CTk):
             clave = (p.nombre, str(p.ruta_miniatura or ""))
             claves_vigentes.add(clave)
             if clave not in self._avatar_pil_cache:
-                self._avatar_pil_cache[clave] = _crear_avatar_redondeado(p.ruta_miniatura, 40)
+                self._avatar_pil_cache[clave] = _crear_avatar_redondeado(p.ruta_miniatura, 38)
             avatares[p.nombre] = self._avatar_pil_cache[clave]
 
-        # Limpia miniaturas de personas eliminadas
-        obsoletas = [k for k in self._avatar_pil_cache if k not in claves_vigentes]
-        for k in obsoletas:
+        for k in [k for k in self._avatar_pil_cache if k not in claves_vigentes]:
             del self._avatar_pil_cache[k]
 
         return personas, avatares
@@ -988,22 +1098,22 @@ class AppReconocimientoFacial(ctk.CTk):
             vacio = ctk.CTkFrame(
                 self.scroll_personas,
                 fg_color=PALETA["subtarjeta"],
-                corner_radius=14,
+                corner_radius=12,
             )
-            vacio.grid(row=0, column=0, sticky="ew", padx=6, pady=6)
+            vacio.grid(row=0, column=0, sticky="ew", padx=4, pady=6)
             ctk.CTkLabel(
                 vacio,
                 text="Aún no hay personas registradas.\nAgrega un nombre arriba para comenzar.",
-                font=(FUENTE_UI, 12),
+                font=(FUENTE_UI, 11),
                 text_color=PALETA["texto_sec"],
                 justify="center",
-            ).pack(padx=14, pady=22)
+            ).pack(padx=12, pady=18)
             self._filas_widgets.append(vacio)
             return
 
         for idx, p in enumerate(personas):
             fila = self._crear_fila_persona(p, avatares.get(p.nombre))
-            fila.grid(row=idx, column=0, sticky="ew", padx=6, pady=4)
+            fila.grid(row=idx, column=0, sticky="ew", padx=2, pady=3)
             self._filas_widgets.append(fila)
 
     def _crear_fila_persona(
@@ -1014,25 +1124,25 @@ class AppReconocimientoFacial(ctk.CTk):
             fg_color=PALETA["subtarjeta"],
             border_width=1,
             border_color=PALETA["borde"],
-            corner_radius=14,
+            corner_radius=13,
         )
         fila.grid_columnconfigure(1, weight=1)
 
-        img_av = avatar_pil or _crear_avatar_redondeado(None, 40)
-        avatar_ctk = ctk.CTkImage(light_image=img_av, dark_image=img_av, size=(40, 40))
+        img_av = avatar_pil or _crear_avatar_redondeado(None, 38)
+        avatar_ctk = ctk.CTkImage(light_image=img_av, dark_image=img_av, size=(38, 38))
         self._avatar_ctk_refs.append(avatar_ctk)
 
         ctk.CTkLabel(fila, text="", image=avatar_ctk).grid(
-            row=0, column=0, rowspan=2, padx=(10, 10), pady=8
+            row=0, column=0, rowspan=2, padx=(8, 8), pady=7
         )
 
         ctk.CTkLabel(
             fila,
             text=persona.nombre,
-            font=(FUENTE_UI, 13, "bold"),
+            font=(FUENTE_UI, 12 if self.compacto else 13, "bold"),
             text_color=PALETA["texto"] if persona.activo else PALETA["texto_sec"],
             anchor="w",
-        ).grid(row=0, column=1, sticky="sw", pady=(8, 0))
+        ).grid(row=0, column=1, sticky="sw", pady=(7, 0))
 
         estado_txt = (
             f"{persona.total_fotos} fotos · Activo"
@@ -1042,16 +1152,16 @@ class AppReconocimientoFacial(ctk.CTk):
         ctk.CTkLabel(
             fila,
             text=estado_txt,
-            font=(FUENTE_UI, 11),
+            font=(FUENTE_UI, 10 if self.compacto else 11),
             text_color=PALETA["verde"] if persona.activo else PALETA["texto_sec"],
             anchor="w",
-        ).grid(row=1, column=1, sticky="nw", pady=(0, 8))
+        ).grid(row=1, column=1, sticky="nw", pady=(0, 7))
 
         sw = ctk.CTkSwitch(
             fila,
             text="",
-            width=42,
-            height=22,
+            width=40,
+            height=20,
             progress_color=PALETA["verde"],
         )
         if persona.activo:
@@ -1062,15 +1172,15 @@ class AppReconocimientoFacial(ctk.CTk):
             command=lambda n=persona.nombre, s=sw: self._al_alternar_persona(n, bool(s.get())),
             state="disabled" if (self._ocupado_async or self._capturando) else "normal",
         )
-        sw.grid(row=0, column=2, rowspan=2, padx=(6, 6))
+        sw.grid(row=0, column=2, rowspan=2, padx=(4, 4))
         self._switches_personas.append(sw)
 
         btn_del = ctk.CTkButton(
             fila,
             text="Eliminar",
-            width=66,
-            height=28,
-            corner_radius=9,
+            width=60,
+            height=26,
+            corner_radius=8,
             fg_color=PALETA["rojo_fondo"],
             hover_color=PALETA["rojo_hover"],
             text_color=PALETA["rojo"],
@@ -1078,7 +1188,7 @@ class AppReconocimientoFacial(ctk.CTk):
             state="disabled" if (self._ocupado_async or self._capturando) else "normal",
             command=lambda n=persona.nombre: self._confirmar_eliminar(n),
         )
-        btn_del.grid(row=0, column=3, rowspan=2, padx=(0, 10))
+        btn_del.grid(row=0, column=3, rowspan=2, padx=(0, 8))
         self._botones_eliminar.append(btn_del)
 
         return fila
@@ -1129,7 +1239,6 @@ class AppReconocimientoFacial(ctk.CTk):
         )
 
         def tarea() -> None:
-            # El borrado en disco (Google Drive) corre en hilo secundario para nunca congelar Windows
             self.motor.gestor.eliminar_persona(nombre)
             resumen = self.motor.entrenar(
                 callback_estado=lambda m: self._notificar_estado_async(m),
@@ -1145,36 +1254,59 @@ class AppReconocimientoFacial(ctk.CTk):
         threading.Thread(target=tarea, daemon=True).start()
 
     # ------------------------------------------------------------------
-    # Selector de modelo, umbral y entrenamiento bajo demanda
+    # Selector de modelo, umbral, métricas CNN y entrenamiento
     # ------------------------------------------------------------------
     def _sincronizar_controles_modelo(self) -> None:
         tipo = self.motor.tipo_modelo
-        self.seg_modelo.set(tipo)
+        self.seg_modelo.set(MODELO_A_ETIQUETA[tipo])
         cfg = CONFIG_MODELOS[tipo]
-        es_sim = bool(cfg["es_similitud"])
+        es_prob = bool(cfg["es_probabilidad"])
         u_min = float(cfg["umbral_min"])
         u_max = float(cfg["umbral_max"])
         u_act = self.motor.obtener_umbral(tipo)
 
         self.slider_umbral.configure(from_=u_min, to=u_max)
         self.slider_umbral.set(u_act)
-        self.lbl_umbral_val.configure(text=f"{u_act:.2f}" if es_sim else f"{int(round(u_act))}")
+        self.lbl_umbral_val.configure(
+            text=f"{int(round(u_act * 100))}%" if es_prob else f"{int(round(u_act))}"
+        )
 
-        if es_sim:
+        if es_prob:
             self.lbl_leyenda_izq.configure(text="Más flexible")
             self.lbl_leyenda_der.configure(text="Más estricto")
         else:
             self.lbl_leyenda_izq.configure(text="Más estricto")
             self.lbl_leyenda_der.configure(text="Más flexible")
 
-    def _al_cambiar_modelo(self, nuevo_modelo: str) -> None:
+        self._actualizar_tarjeta_metricas()
+
+    def _actualizar_tarjeta_metricas(self) -> None:
+        met = self.motor.metricas_cnn
+        if met:
+            val_acc = float(met.get("val_accuracy", 0.0)) * 100.0
+            test_acc = float(met.get("test_accuracy", 0.0)) * 100.0
+            epocas = met.get("epocas", "-")
+            tiempo = met.get("tiempo_seg", "-")
+            activas = met.get("personas_activas", "-")
+            total = met.get("total_imagenes", "-")
+            texto = (
+                f"Precisión Test: {test_acc:.1f}%   |   Validación: {val_acc:.1f}%\n"
+                f"Épocas: {epocas}   |   Tiempo: {tiempo}s\n"
+                f"Personas entrenadas: {activas}   |   Muestras: {total}"
+            )
+        else:
+            texto = "La CNN propia aún no se ha entrenado con el dataset actual."
+        self.lbl_metricas_cnn.configure(text=texto)
+
+    def _al_cambiar_modelo(self, etiqueta: str) -> None:
         if self._ocupado_async:
-            self.seg_modelo.set(self.motor.tipo_modelo)
+            self.seg_modelo.set(MODELO_A_ETIQUETA[self.motor.tipo_modelo])
             return
 
+        nuevo_modelo = ETIQUETA_A_MODELO[etiqueta]
         ok, msg, requiere_entreno = self.motor.cambiar_modelo(nuevo_modelo)
         if not ok:
-            self.seg_modelo.set(self.motor.tipo_modelo)
+            self.seg_modelo.set(MODELO_A_ETIQUETA[self.motor.tipo_modelo])
             self.lbl_estado_modelo.configure(text=msg, text_color=PALETA["ambar"])
             return
 
@@ -1188,8 +1320,10 @@ class AppReconocimientoFacial(ctk.CTk):
 
     def _al_mover_umbral(self, valor: float) -> None:
         self.motor.establecer_umbral(valor)
-        es_sim = bool(CONFIG_MODELOS[self.motor.tipo_modelo]["es_similitud"])
-        self.lbl_umbral_val.configure(text=f"{valor:.2f}" if es_sim else f"{int(round(valor))}")
+        es_prob = bool(CONFIG_MODELOS[self.motor.tipo_modelo]["es_probabilidad"])
+        self.lbl_umbral_val.configure(
+            text=f"{int(round(valor * 100))}%" if es_prob else f"{int(round(valor))}"
+        )
 
     def _notificar_estado_async(self, msg: str) -> None:
         if not self._cerrando:
@@ -1245,9 +1379,12 @@ class AppReconocimientoFacial(ctk.CTk):
         for btn in self._botones_eliminar:
             btn.configure(state=estado)
 
-    def _actualizar_pill_estado(self) -> None:
+    def _actualizar_pill_estado(self, texto_forzado: Optional[str] = None) -> None:
+        if texto_forzado:
+            self.lbl_estado_top.configure(text=texto_forzado, text_color=PALETA["ambar"])
+            return
         if self._ocupado_async:
-            self.lbl_estado_top.configure(text="⟳ Actualizando...", text_color=PALETA["ambar"])
+            self.lbl_estado_top.configure(text="⟳ Entrenando...", text_color=PALETA["ambar"])
         elif self._capturando:
             self.lbl_estado_top.configure(
                 text=f"● Capturando · {self._captura_nombre}", text_color=PALETA["acento"]
@@ -1264,6 +1401,12 @@ class AppReconocimientoFacial(ctk.CTk):
     def _al_cerrar(self) -> None:
         self._cerrando = True
         self._capturando = False
+        if self._after_video_id is not None:
+            try:
+                self.after_cancel(self._after_video_id)
+            except Exception:
+                pass
+            self._after_video_id = None
         self._liberar_camara()
         self.destroy()
 

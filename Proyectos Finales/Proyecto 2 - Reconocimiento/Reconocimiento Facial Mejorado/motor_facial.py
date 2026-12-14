@@ -15,12 +15,13 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 import cv2 as cv
 import numpy as np
+from sklearn.model_selection import train_test_split
 
 BASE_DIR = Path(__file__).resolve().parent
+TAMANO_ROSTRO_CNN = (64, 64)
 TAMANO_ROSTRO_CLASICO = (100, 100)
-TAMANO_ROSTRO_SFACE = (112, 112)
 UMBRAL_NITIDEZ = 35.0
-PREPROC_VERSION = "sface_retinex_v2"
+PREPROC_VERSION = "cnn_propia_v3"
 EXTENSIONES_IMAGEN = (".jpg", ".jpeg", ".png")
 
 # Nombres reservados en Windows que no pueden usarse como carpeta
@@ -31,17 +32,18 @@ NOMBRES_RESERVADOS = {
 }
 
 CONFIG_MODELOS: Dict[str, Dict[str, object]] = {
-    "SFace": {
-        "archivo": "embeddings_sface.npz",
-        "es_similitud": True,
-        "umbral_default": 0.38,
-        "umbral_min": 0.22,
-        "umbral_max": 0.65,
-        "descripcion": "Embeddings 128D (rasgos faciales)",
+    "CNN": {
+        "archivo": "modelo_cnn_propia.keras",
+        "meta": "modelo_cnn_meta.json",
+        "es_probabilidad": True,
+        "umbral_default": 0.75,
+        "umbral_min": 0.50,
+        "umbral_max": 0.95,
+        "descripcion": "CNN propia desde cero (Keras)",
     },
     "LBPH": {
         "archivo": "modeloLBPH.xml",
-        "es_similitud": False,
+        "es_probabilidad": False,
         "umbral_default": 72.0,
         "umbral_min": 35.0,
         "umbral_max": 120.0,
@@ -49,7 +51,7 @@ CONFIG_MODELOS: Dict[str, Dict[str, object]] = {
     },
     "Eigenfaces": {
         "archivo": "modeloEigenface.xml",
-        "es_similitud": False,
+        "es_probabilidad": False,
         "umbral_default": 4200.0,
         "umbral_min": 1500.0,
         "umbral_max": 7500.0,
@@ -57,7 +59,7 @@ CONFIG_MODELOS: Dict[str, Dict[str, object]] = {
     },
     "Fisherfaces": {
         "archivo": "modeloFisherface.xml",
-        "es_similitud": False,
+        "es_probabilidad": False,
         "umbral_default": 900.0,
         "umbral_min": 200.0,
         "umbral_max": 2500.0,
@@ -66,18 +68,37 @@ CONFIG_MODELOS: Dict[str, Dict[str, object]] = {
 }
 
 _CLAHE = cv.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+_MASCARAS_CACHE: Dict[Tuple[int, int], np.ndarray] = {}
+_TF_LOCK = threading.Lock()
+_TF_CACHE: Optional[Tuple[object, object]] = None
 
 
-def _crear_mascara_eliptica(tamano: Tuple[int, int]) -> np.ndarray:
-    """Genera máscara ovalada suave para atenuar fondo y concentrar el peso en el rostro."""
+def _importar_tf():
+    """Importa TensorFlow/Keras de forma diferida para que la ventana arranque rápido."""
+    global _TF_CACHE
+    if _TF_CACHE is not None:
+        return _TF_CACHE
+    with _TF_LOCK:
+        if _TF_CACHE is None:
+            os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+            import tensorflow as tf  # type: ignore
+            from tensorflow import keras  # type: ignore
+            _TF_CACHE = (tf, keras)
+    return _TF_CACHE
+
+
+def _obtener_mascara_eliptica(tamano: Tuple[int, int]) -> np.ndarray:
+    """Genera máscara ovalada suave para atenuar fondo y centrar el foco en los rasgos."""
+    if tamano in _MASCARAS_CACHE:
+        return _MASCARAS_CACHE[tamano]
     w, h = tamano
     mascara = np.zeros((h, w), dtype=np.float32)
-    cv.ellipse(mascara, (w // 2, h // 2), (int(w * 0.39), int(h * 0.46)), 0, 0, 360, 1.0, -1)
-    mascara = cv.GaussianBlur(mascara, (15, 15), sigmaX=5.0, sigmaY=5.0)
+    cv.ellipse(mascara, (w // 2, h // 2), (int(w * 0.40), int(h * 0.46)), 0, 0, 360, 1.0, -1)
+    k = 11 if w <= 64 else 15
+    sigma = 3.5 if w <= 64 else 5.0
+    mascara = cv.GaussianBlur(mascara, (k, k), sigmaX=sigma, sigmaY=sigma)
+    _MASCARAS_CACHE[tamano] = mascara
     return mascara
-
-
-_MASCARA_ELIPTICA = _crear_mascara_eliptica(TAMANO_ROSTRO_CLASICO)
 
 
 def leer_gris_utf8(ruta: Path) -> Optional[np.ndarray]:
@@ -87,17 +108,6 @@ def leer_gris_utf8(ruta: Path) -> Optional[np.ndarray]:
         if datos.size == 0:
             return None
         return cv.imdecode(datos, cv.IMREAD_GRAYSCALE)
-    except OSError:
-        return None
-
-
-def leer_bgr_utf8(ruta: Path) -> Optional[np.ndarray]:
-    """Lee una imagen a color BGR soportando rutas UTF-8 en Windows."""
-    try:
-        datos = np.fromfile(str(ruta), dtype=np.uint8)
-        if datos.size == 0:
-            return None
-        return cv.imdecode(datos, cv.IMREAD_COLOR)
     except OSError:
         return None
 
@@ -121,20 +131,23 @@ def calcular_nitidez(roi_gris: np.ndarray) -> float:
     return float(cv.Laplacian(roi_gris, cv.CV_64F).var())
 
 
-def preprocesar_rostro(roi_gris: np.ndarray) -> np.ndarray:
-    """Normaliza iluminación (Retinex + CLAHE) y enmascara bordes para modelos clásicos."""
-    if roi_gris.shape[:2] != TAMANO_ROSTRO_CLASICO:
-        roi_gris = cv.resize(roi_gris, TAMANO_ROSTRO_CLASICO, interpolation=cv.INTER_CUBIC)
+def preprocesar_rostro(
+    roi_gris: np.ndarray, tamano: Tuple[int, int] = TAMANO_ROSTRO_CLASICO
+) -> np.ndarray:
+    """Normaliza iluminación (Retinex + CLAHE) y aplica máscara elíptica."""
+    if roi_gris.shape[:2] != (tamano[1], tamano[0]):
+        roi_gris = cv.resize(roi_gris, tamano, interpolation=cv.INTER_CUBIC)
 
-    # División Gaussiana (Retinex simple) para atenuar sombras laterales e iluminación desigual
+    # División Gaussiana (Retinex simple) para atenuar sombras e iluminación desigual
+    sigma = 10.0 if tamano[0] <= 64 else 15.0
     img_f = roi_gris.astype(np.float32) + 1.0
-    iluminacion = cv.GaussianBlur(img_f, (0, 0), sigmaX=15.0, sigmaY=15.0) + 1.0
+    iluminacion = cv.GaussianBlur(img_f, (0, 0), sigmaX=sigma, sigmaY=sigma) + 1.0
     retinex = np.log(img_f) - np.log(iluminacion)
     norm = cv.normalize(retinex, None, 0, 255, cv.NORM_MINMAX).astype(np.uint8)
 
     ecualizada = _CLAHE.apply(norm)
-    enmascarada = (ecualizada.astype(np.float32) * _MASCARA_ELIPTICA).clip(0, 255).astype(np.uint8)
-    return enmascarada
+    mascara = _obtener_mascara_eliptica(tamano)
+    return (ecualizada.astype(np.float32) * mascara).clip(0, 255).astype(np.uint8)
 
 
 def normalizar_l2(vec: np.ndarray) -> np.ndarray:
@@ -145,17 +158,17 @@ def normalizar_l2(vec: np.ndarray) -> np.ndarray:
 
 
 def calcular_confianza_pct(
-    puntaje: float, umbral: float, reconocido: bool, es_similitud: bool
+    puntaje: float, umbral: float, reconocido: bool, es_probabilidad: bool
 ) -> int:
-    """Convierte similitud coseno o distancia en un porcentaje orientativo (0-99%)."""
-    if es_similitud:
+    """Convierte probabilidad Softmax o distancia clásica en porcentaje orientativo (0-99%)."""
+    if es_probabilidad:
         if reconocido:
-            rango = max(0.85 - umbral, 0.08)
+            rango = max(1.0 - umbral, 0.05)
             pct = 60.0 + ((puntaje - umbral) / rango) * 39.0
             return int(round(max(60.0, min(99.0, pct))))
         if umbral <= 0:
             return 0
-        pct = (max(0.0, puntaje) / umbral) * 49.0
+        pct = (max(0.0, min(puntaje, umbral * 0.92)) / umbral) * 49.0
         return int(round(max(0.0, min(49.0, pct))))
 
     if umbral <= 0:
@@ -237,12 +250,6 @@ class GestorDataset:
         with self._lock:
             return str(self._leer_config().get("preproc_version", ""))
 
-    def guardar_preproc_version(self, version: str) -> None:
-        with self._lock:
-            cfg = self._leer_config()
-            cfg["preproc_version"] = version
-            self._guardar_config(cfg)
-
     def obtener_firma_modelo(self, modelo: str) -> str:
         with self._lock:
             firmas = self._leer_config().get("firmas_modelos", {})
@@ -295,12 +302,6 @@ class GestorDataset:
         nombres.sort(key=str.lower)
         return [carpeta / n for n in nombres]
 
-    def firma_carpeta(self, carpeta: Path) -> str:
-        imgs = self._imagenes_en_carpeta(carpeta)
-        if not imgs:
-            return "0:"
-        return f"{len(imgs)}:{imgs[-1].name}"
-
     def listar_personas(self) -> List[PersonaInfo]:
         """Devuelve todas las personas registradas en dataset/ con conteo y estado."""
         with self._lock:
@@ -352,23 +353,21 @@ class GestorDataset:
                 max_idx = max(max_idx, int(stem))
         return max(max_idx, len(imgs)) + 1
 
-    def guardar_rostro(self, nombre: str, imagen_rostro: np.ndarray) -> Path:
-        """Guarda un recorte facial (112x112 BGR para SFace o 100x100 gris) en dataset/<Nombre>/."""
+    def guardar_rostro(self, nombre: str, roi_gris: np.ndarray) -> Path:
+        """Guarda un recorte facial de 100x100 en escala de grises dentro de dataset/<Nombre>/."""
         with self._lock:
             existente = self.existe_persona(nombre)
             nombre_carpeta = existente if existente else nombre
             carpeta = self.dataset_dir / nombre_carpeta
             carpeta.mkdir(parents=True, exist_ok=True)
 
-            if imagen_rostro.ndim == 3:
-                objetivo = TAMANO_ROSTRO_SFACE
-            else:
-                objetivo = TAMANO_ROSTRO_CLASICO
+            if roi_gris.ndim == 3:
+                roi_gris = cv.cvtColor(roi_gris, cv.COLOR_BGR2GRAY)
 
-            if imagen_rostro.shape[:2] != objetivo:
-                img_guardar = cv.resize(imagen_rostro, objetivo, interpolation=cv.INTER_CUBIC)
+            if roi_gris.shape[:2] != TAMANO_ROSTRO_CLASICO:
+                img_guardar = cv.resize(roi_gris, TAMANO_ROSTRO_CLASICO, interpolation=cv.INTER_CUBIC)
             else:
-                img_guardar = imagen_rostro
+                img_guardar = roi_gris
 
             idx = self._siguiente_indice(carpeta)
             ruta = carpeta / f"{idx:03d}.jpg"
@@ -490,34 +489,36 @@ class RastreadorTemporal:
 
 
 class MotorReconocimiento:
-    """Coordina detección YuNet/Haar, embeddings SFace, modelos clásicos bajo demanda y predicción."""
+    """Coordina Haar Cascades, CNN propia desde cero (Keras) y modelos clásicos bajo demanda."""
 
-    def __init__(self, base_dir: Path = BASE_DIR) -> None:
+    def __init__(self, base_dir: Path = BASE_DIR, cargar_en_inicio: bool = True) -> None:
         self.base_dir = Path(base_dir)
         self.gestor = GestorDataset(self.base_dir)
         self.labels_path = self.base_dir / "labels.json"
+        self.cnn_meta_path = self.base_dir / str(CONFIG_MODELOS["CNN"]["meta"])
         self._lock = threading.RLock()
-        self._sface_lock = threading.Lock()
 
-        self.tipo_modelo = "SFace"
+        self.tipo_modelo = "CNN"
         self.umbrales: Dict[str, float] = {
             k: float(v["umbral_default"]) for k, v in CONFIG_MODELOS.items()
         }
+
+        # Estado de los modelos en memoria
         self.labels: Dict[int, str] = {}
         self.reconocedor_clasico = None
-
-        # Índice activo para SFace: {nombre: (centroide_128d, matriz_prototipos_Kx128)}
-        self.indice_sface: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
+        self.cnn_dual = None
+        self.cnn_labels: Dict[int, str] = {}
+        self.cnn_centroides: Dict[str, np.ndarray] = {}
+        self.cnn_umbrales_emb: Dict[str, float] = {}
+        self.cnn_media_global: Optional[np.ndarray] = None
+        self.metricas_cnn: Dict[str, object] = {}
 
         self.rastreador = RastreadorTemporal()
         self._ultimos_resultados: List[ResultadoRostro] = []
-
         self.face_cascade = self._cargar_haar()
-        self.yunet, self.sface = self._cargar_onnx()
-        if self.sface is None:
-            self.tipo_modelo = "LBPH"
 
-        self.cargar_modelo_activo()
+        if cargar_en_inicio:
+            self.cargar_modelo_activo()
 
     def _cargar_haar(self) -> cv.CascadeClassifier:
         candidatos = [
@@ -533,27 +534,6 @@ class MotorReconocimiento:
             "No se encontró un clasificador Haar válido dentro de la carpeta 'data/'."
         )
 
-    def _cargar_onnx(self):
-        ruta_yunet = self.base_dir / "data" / "face_detection_yunet_2023mar.onnx"
-        ruta_sface = self.base_dir / "data" / "face_recognition_sface_2021dec.onnx"
-        yunet = None
-        sface = None
-        if ruta_yunet.exists() and ruta_sface.exists():
-            try:
-                yunet = cv.FaceDetectorYN.create(
-                    str(ruta_yunet),
-                    "",
-                    (320, 320),
-                    score_threshold=0.72,
-                    nms_threshold=0.3,
-                    top_k=50,
-                )
-                sface = cv.FaceRecognizerSF.create(str(ruta_sface), "")
-            except cv.error:
-                yunet = None
-                sface = None
-        return yunet, sface
-
     def _crear_reconocedor_clasico(self, tipo: str):
         if tipo == "LBPH":
             return cv.face.LBPHFaceRecognizer_create()
@@ -564,7 +544,7 @@ class MotorReconocimiento:
         raise ValueError(f"Modelo clásico no soportado: {tipo}")
 
     def _guardar_archivo_seguro(self, escritor: Callable[[str], None], ruta_destino: Path, suffix: str) -> None:
-        """Escribe primero en archivo temporal local para evitar bloqueos al sincronizar con Google Drive."""
+        """Escribe primero en archivo temporal local para evitar bloqueos al copiar a Google Drive."""
         fd, ruta_tmp = tempfile.mkstemp(suffix=suffix)
         os.close(fd)
         try:
@@ -585,79 +565,121 @@ class MotorReconocimiento:
             self.rastreador.reiniciar()
 
     def necesita_entrenar(self, tipo: Optional[str] = None) -> bool:
-        """Comprueba si el modelo seleccionado falta o no coincide con las personas activas actuales."""
+        """Comprueba si el modelo seleccionado falta o no refleja las personas activas actuales."""
         clave = tipo or self.tipo_modelo
         activas = [p for p in self.gestor.listar_personas() if p.activo and p.total_fotos > 0]
         if not activas:
             return False
+        if clave in ("CNN", "Fisherfaces") and len(activas) < 2:
+            return False
+
         ruta_archivo = self.base_dir / str(CONFIG_MODELOS[clave]["archivo"])
         if not ruta_archivo.exists():
             return True
+        if clave == "CNN" and not self.cnn_meta_path.exists():
+            return True
         if self.gestor.obtener_preproc_version() != PREPROC_VERSION:
             return True
-        firma_actual = self.gestor.firma_dataset_activo()
-        return self.gestor.obtener_firma_modelo(clave) != firma_actual
+        return self.gestor.obtener_firma_modelo(clave) != self.gestor.firma_dataset_activo()
 
-    def _leer_cache_sface(self) -> Dict[str, Tuple[str, np.ndarray, np.ndarray]]:
-        """Carga el caché de embeddings (de todas las personas guardadas) desde disco."""
-        ruta_npz = self.base_dir / str(CONFIG_MODELOS["SFace"]["archivo"])
-        cache: Dict[str, Tuple[str, np.ndarray, np.ndarray]] = {}
-        if not ruta_npz.exists():
-            return cache
-        try:
-            with np.load(str(ruta_npz), allow_pickle=False) as npz:
-                meta = json.loads(str(npz["meta_json"].item()))
-                nombres: List[str] = meta.get("nombres", [])
-                firmas: Dict[str, str] = meta.get("firmas", {})
-                for idx, nombre in enumerate(nombres):
-                    k_cent = f"cent_{idx}"
-                    k_prot = f"prot_{idx}"
-                    if k_cent in npz and k_prot in npz:
-                        cache[nombre] = (
-                            str(firmas.get(nombre, "")),
-                            npz[k_cent].astype(np.float32),
-                            npz[k_prot].astype(np.float32),
-                        )
-        except Exception:
-            return {}
-        return cache
+    def _construir_cnn_propia(self, n_clases: int):
+        """Arquitectura convolucional propia basada en CNNriesgo.ipynb y adaptada a rostros 64x64."""
+        _, keras = _importar_tf()
+        layers = keras.layers
 
-    def _guardar_cache_sface(self, cache: Dict[str, Tuple[str, np.ndarray, np.ndarray]]) -> None:
-        ruta_npz = self.base_dir / str(CONFIG_MODELOS["SFace"]["archivo"])
-        nombres = sorted(cache.keys(), key=str.casefold)
-        firmas = {n: cache[n][0] for n in nombres}
-        arrays: Dict[str, np.ndarray] = {
-            "meta_json": np.array(json.dumps({"nombres": nombres, "firmas": firmas}, ensure_ascii=False))
-        }
-        for idx, nombre in enumerate(nombres):
-            _, cent, prot = cache[nombre]
-            arrays[f"cent_{idx}"] = cent.astype(np.float32)
-            arrays[f"prot_{idx}"] = prot.astype(np.float32)
+        entrada = keras.Input(shape=(TAMANO_ROSTRO_CNN[1], TAMANO_ROSTRO_CNN[0], 1), name="entrada_rostro")
+        x = layers.Conv2D(24, kernel_size=(3, 3), padding="same")(entrada)
+        x = layers.LeakyReLU(negative_slope=0.1)(x)
+        x = layers.MaxPooling2D((2, 2), padding="same")(x)
 
-        def escribir(tmp_path: str) -> None:
-            with open(tmp_path, "wb") as f:
-                np.savez_compressed(f, **arrays)
+        x = layers.Conv2D(48, kernel_size=(3, 3), padding="same")(x)
+        x = layers.LeakyReLU(negative_slope=0.1)(x)
+        x = layers.MaxPooling2D((2, 2), padding="same")(x)
 
-        self._guardar_archivo_seguro(escribir, ruta_npz, ".npz")
+        x = layers.Conv2D(64, kernel_size=(3, 3), padding="same")(x)
+        x = layers.LeakyReLU(negative_slope=0.1)(x)
+        x = layers.MaxPooling2D((2, 2), padding="same")(x)
+
+        x = layers.Flatten()(x)
+        x = layers.Dropout(0.35)(x)
+        emb = layers.Dense(128, activation="linear", name="embedding_facial")(x)
+        x = layers.LeakyReLU(negative_slope=0.1)(emb)
+        x = layers.Dropout(0.35)(x)
+        salida = layers.Dense(n_clases, activation="softmax", name="salida_softmax")(x)
+
+        modelo = keras.Model(inputs=entrada, outputs=salida, name="cnn_facial_propia")
+        modelo.compile(
+            loss="categorical_crossentropy",
+            optimizer=keras.optimizers.Adam(learning_rate=1e-3),
+            metrics=["accuracy"],
+        )
+        return modelo
+
+    def _construir_modelo_dual(self, modelo_base):
+        tf, keras = _importar_tf()
+        if not modelo_base.inputs:
+            modelo_base(
+                tf.zeros((1, TAMANO_ROSTRO_CNN[1], TAMANO_ROSTRO_CNN[0], 1), dtype=tf.float32),
+                training=False,
+            )
+        return keras.Model(
+            inputs=modelo_base.inputs,
+            outputs=[
+                modelo_base.outputs[0],
+                modelo_base.get_layer("embedding_facial").output,
+            ],
+        )
 
     def cargar_modelo_activo(self, tipo_forzado: Optional[str] = None) -> bool:
-        """Lee modelos desde disco fuera del lock y hace swap atómico de referencias."""
+        """Carga modelos desde disco fuera del lock y hace swap atómico de referencias."""
         clave = tipo_forzado or self.tipo_modelo
-        personas = self.gestor.listar_personas()
-        activas = {p.nombre for p in personas if p.activo and p.total_fotos > 0}
+        activas = [p for p in self.gestor.listar_personas() if p.activo and p.total_fotos > 0]
 
-        if clave == "SFace":
-            cache = self._leer_cache_sface()
-            nuevo_indice = {
-                nombre: (cent, prot)
-                for nombre, (_, cent, prot) in cache.items()
-                if nombre in activas
-            }
-            with self._lock:
-                self.indice_sface = nuevo_indice
-                self.reconocedor_clasico = None
-                self.rastreador.reiniciar()
-            return bool(nuevo_indice) or not activas
+        if clave == "CNN":
+            ruta_keras = self.base_dir / str(CONFIG_MODELOS["CNN"]["archivo"])
+            if len(activas) < 2 or not ruta_keras.exists() or not self.cnn_meta_path.exists():
+                with self._lock:
+                    self.cnn_dual = None
+                    self.cnn_labels = {}
+                    self.cnn_centroides = {}
+                    self.cnn_umbrales_emb = {}
+                    self.cnn_media_global = None
+                    self.rastreador.reiniciar()
+                return False
+
+            try:
+                with self.cnn_meta_path.open("r", encoding="utf-8") as f:
+                    meta = json.load(f)
+                cnn_labels = {int(k): str(v) for k, v in meta.get("labels", {}).items()}
+                centroides = {
+                    str(k): normalizar_l2(np.array(v, dtype=np.float32))
+                    for k, v in meta.get("centroides", {}).items()
+                }
+                umbrales_emb = {str(k): float(v) for k, v in meta.get("umbrales_emb", {}).items()}
+                media_raw = meta.get("media_global")
+                media_global = np.array(media_raw, dtype=np.float32) if media_raw else None
+                metricas = dict(meta.get("metricas", {}))
+
+                _, keras = _importar_tf()
+                # Copiamos a local si hace falta para lectura segura de HDF5/Keras en Drive
+                modelo_base = keras.models.load_model(str(ruta_keras), compile=False)
+                modelo_dual = self._construir_modelo_dual(modelo_base)
+
+                with self._lock:
+                    self.cnn_dual = modelo_dual
+                    self.cnn_labels = cnn_labels
+                    self.cnn_centroides = centroides
+                    self.cnn_umbrales_emb = umbrales_emb
+                    self.cnn_media_global = media_global
+                    self.metricas_cnn = metricas
+                    self.rastreador.reiniciar()
+                return True
+            except Exception:
+                with self._lock:
+                    self.cnn_dual = None
+                    self.cnn_labels = {}
+                    self.cnn_media_global = None
+                return False
 
         # Carga de modelo clásico (LBPH / Eigenfaces / Fisherfaces)
         nuevas_labels: Dict[int, str] = {}
@@ -689,95 +711,42 @@ class MotorReconocimiento:
         """Cambia el algoritmo activo e indica si requiere entrenamiento en segundo plano."""
         if tipo not in CONFIG_MODELOS:
             return False, f"Modelo desconocido: {tipo}", False
-        if tipo == "SFace" and self.sface is None:
-            return False, "Faltan modelos ONNX de YuNet/SFace en data/.", False
 
         activas = [p for p in self.gestor.listar_personas() if p.activo and p.total_fotos > 0]
-        if tipo == "Fisherfaces" and len(activas) < 2:
-            return False, "Fisherfaces requiere al menos 2 personas activas.", False
+        if tipo in ("CNN", "Fisherfaces") and len(activas) < 2:
+            return False, f"{tipo} requiere al menos 2 personas activas.", False
 
         with self._lock:
             self.tipo_modelo = tipo
 
         requiere = self.necesita_entrenar(tipo)
         if requiere:
-            return True, f"Actualizando {tipo}...", True
+            return True, f"Entrenando {tipo}...", True
 
-        self.cargar_modelo_activo(tipo)
+        cargado = self.cargar_modelo_activo(tipo)
+        if not cargado and activas:
+            return True, f"Preparando {tipo}...", True
         return True, f"Modelo activo: {tipo}", False
 
-    def detectar_rostros_detallado(
-        self, frame_bgr: np.ndarray
-    ) -> List[Tuple[Tuple[int, int, int, int], Optional[np.ndarray]]]:
-        """Detecta rostros (YuNet prioritario, Haar de respaldo) ordenados por área descendente."""
-        h_img, w_img = frame_bgr.shape[:2]
-        resultados: List[Tuple[Tuple[int, int, int, int], Optional[np.ndarray]]] = []
-
-        if self.yunet is not None:
-            self.yunet.setInputSize((w_img, h_img))
-            _, caras = self.yunet.detect(frame_bgr)
-            if caras is not None and len(caras) > 0:
-                for row in caras:
-                    x = max(0, int(row[0]))
-                    y = max(0, int(row[1]))
-                    w = min(w_img - x, int(row[2]))
-                    h = min(h_img - y, int(row[3]))
-                    if w >= 40 and h >= 40:
-                        resultados.append(((x, y, w, h), row.copy()))
-        else:
-            gris = cv.cvtColor(frame_bgr, cv.COLOR_BGR2GRAY)
-            caras = self.face_cascade.detectMultiScale(
-                gris, scaleFactor=1.18, minNeighbors=5, minSize=(60, 60)
-            )
-            for (x, y, w, h) in caras:
-                resultados.append(((int(x), int(y), int(w), int(h)), None))
-
-        resultados.sort(key=lambda item: item[0][2] * item[0][3], reverse=True)
-        return resultados
-
-    def extraer_recorte_captura(
-        self,
-        frame_bgr: np.ndarray,
-        face_row: Optional[np.ndarray],
-        bbox: Tuple[int, int, int, int],
-    ) -> np.ndarray:
-        """Alinea el rostro por sus 5 landmarks si YuNet lo detectó; si no, recorta a 112x112 BGR."""
-        if face_row is not None and self.sface is not None:
-            with self._sface_lock:
-                alineado = self.sface.alignCrop(frame_bgr, face_row)
-            return alineado
-        x, y, w, h = bbox
-        roi = frame_bgr[y:y + h, x:x + w]
-        return cv.resize(roi, TAMANO_ROSTRO_SFACE, interpolation=cv.INTER_CUBIC)
-
-    def _extraer_embedding_sface(
-        self, frame_bgr: np.ndarray, face_row: Optional[np.ndarray], bbox: Optional[Tuple[int, int, int, int]]
-    ) -> Optional[np.ndarray]:
-        if self.sface is None:
-            return None
-        try:
-            with self._sface_lock:
-                if face_row is not None:
-                    aligned = self.sface.alignCrop(frame_bgr, face_row)
-                elif bbox is not None:
-                    x, y, w, h = bbox
-                    roi = frame_bgr[y:y + h, x:x + w]
-                    aligned = cv.resize(roi, TAMANO_ROSTRO_SFACE, interpolation=cv.INTER_CUBIC)
-                else:
-                    aligned = (
-                        frame_bgr
-                        if frame_bgr.shape[:2] == TAMANO_ROSTRO_SFACE
-                        else cv.resize(frame_bgr, TAMANO_ROSTRO_SFACE, interpolation=cv.INTER_CUBIC)
-                    )
-                feat = self.sface.feature(aligned)
-            return normalizar_l2(feat.reshape(-1))
-        except cv.error:
-            return None
+    def detectar_rostros(self, frame_gris: np.ndarray) -> List[Tuple[int, int, int, int]]:
+        """Detecta rostros con Haar Cascades ordenados de mayor a menor área."""
+        caras = self.face_cascade.detectMultiScale(
+            frame_gris,
+            scaleFactor=1.18,
+            minNeighbors=5,
+            minSize=(60, 60),
+        )
+        if len(caras) == 0:
+            return []
+        lista = [(int(x), int(y), int(w), int(h)) for (x, y, w, h) in caras]
+        lista.sort(key=lambda r: r[2] * r[3], reverse=True)
+        return lista
 
     def analizar_frame(self, frame_bgr: np.ndarray) -> List[ResultadoRostro]:
         """Detecta y clasifica todos los rostros visibles sin bloquear el hilo de interfaz."""
-        detecciones = self.detectar_rostros_detallado(frame_bgr)
-        if not detecciones:
+        frame_gris = cv.cvtColor(frame_bgr, cv.COLOR_BGR2GRAY) if frame_bgr.ndim == 3 else frame_bgr
+        caras = self.detectar_rostros(frame_gris)
+        if not caras:
             self._ultimos_resultados = []
             return []
 
@@ -787,51 +756,68 @@ class MotorReconocimiento:
         try:
             tipo = self.tipo_modelo
             umbral = self.umbrales[tipo]
-            es_sim = bool(CONFIG_MODELOS[tipo]["es_similitud"])
-            indice_sface = dict(self.indice_sface)
+            cnn_dual = self.cnn_dual
+            cnn_labels = dict(self.cnn_labels)
+            cnn_centroides = dict(self.cnn_centroides)
+            cnn_umbrales_emb = dict(self.cnn_umbrales_emb)
+            cnn_media_global = self.cnn_media_global
             rec_clasico = self.reconocedor_clasico
             labels_clasico = dict(self.labels)
         finally:
             self._lock.release()
 
         resultados_crudos: List[ResultadoRostro] = []
-        frame_gris = None if tipo == "SFace" else cv.cvtColor(frame_bgr, cv.COLOR_BGR2GRAY)
 
-        for (x, y, w, h), face_row in detecciones:
-            if tipo == "SFace":
-                if not indice_sface or self.sface is None:
+        if tipo == "CNN":
+            if cnn_dual is None or not cnn_labels:
+                for (x, y, w, h) in caras:
                     resultados_crudos.append(ResultadoRostro(x, y, w, h, "Desconocido", False, 0.0, 0))
-                    continue
-
-                emb = self._extraer_embedding_sface(frame_bgr, face_row, (x, y, w, h))
-                if emb is None:
-                    resultados_crudos.append(ResultadoRostro(x, y, w, h, "Desconocido", False, 0.0, 0))
-                    continue
-
-                mejor_nombre = "Desconocido"
-                mejor_sim = -1.0
-                for nombre, (cent, prototipos) in indice_sface.items():
-                    sim_cent = float(np.dot(emb, cent))
-                    sims_prot = np.dot(prototipos, emb)
-                    sim_max = float(np.max(sims_prot))
-                    sim_comb = 0.55 * sim_max + 0.45 * sim_cent
-                    if sim_comb > mejor_sim:
-                        mejor_sim = sim_comb
-                        mejor_nombre = nombre
-
-                reconocido = mejor_sim >= umbral
-                nombre_final = mejor_nombre if reconocido else "Desconocido"
-                conf = calcular_confianza_pct(mejor_sim, umbral, reconocido, es_similitud=True)
-                resultados_crudos.append(
-                    ResultadoRostro(x, y, w, h, nombre_final, reconocido, mejor_sim, conf)
-                )
             else:
-                if rec_clasico is None or not labels_clasico or frame_gris is None:
+                tf, _ = _importar_tf()
+                lote = np.stack(
+                    [
+                        preprocesar_rostro(frame_gris[y:y + h, x:x + w], TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
+                        for (x, y, w, h) in caras
+                    ],
+                    axis=0,
+                )[..., np.newaxis]
+
+                probs_t, embs_t = cnn_dual(tf.constant(lote), training=False)
+                probs_np = probs_t.numpy()
+                embs_np = embs_t.numpy()
+
+                for idx, (x, y, w, h) in enumerate(caras):
+                    probs = probs_np[idx]
+                    clase_id = int(np.argmax(probs))
+                    prob_max = float(probs[clase_id])
+                    nombre_cand = cnn_labels.get(clase_id, "Desconocido")
+
+                    vec_emb = embs_np[idx] - cnn_media_global if cnn_media_global is not None else embs_np[idx]
+                    emb = normalizar_l2(vec_emb)
+                    centroide = cnn_centroides.get(nombre_cand)
+                    umbral_emb = cnn_umbrales_emb.get(nombre_cand, 0.45)
+                    sim_emb = float(np.dot(emb, centroide)) if centroide is not None else 0.0
+
+                    # Rechazo dual: exige probabilidad Softmax alta Y similitud en la capa Dense(128)
+                    reconocido = (
+                        nombre_cand != "Desconocido"
+                        and prob_max >= umbral
+                        and sim_emb >= umbral_emb
+                    )
+                    nombre_final = nombre_cand if reconocido else "Desconocido"
+                    puntaje_mostrar = prob_max if sim_emb >= umbral_emb else min(prob_max, umbral * 0.6)
+                    conf = calcular_confianza_pct(puntaje_mostrar, umbral, reconocido, es_probabilidad=True)
+                    resultados_crudos.append(
+                        ResultadoRostro(x, y, w, h, nombre_final, reconocido, prob_max, conf)
+                    )
+        else:
+            for (x, y, w, h) in caras:
+                if rec_clasico is None or not labels_clasico:
                     resultados_crudos.append(ResultadoRostro(x, y, w, h, "Desconocido", False, 9999.0, 0))
                     continue
 
                 roi = frame_gris[y:y + h, x:x + w]
-                rostro_proc = preprocesar_rostro(roi)
+                rostro_proc = preprocesar_rostro(roi, TAMANO_ROSTRO_CLASICO)
                 try:
                     label_id, distancia = rec_clasico.predict(rostro_proc)
                 except cv.error:
@@ -840,7 +826,7 @@ class MotorReconocimiento:
 
                 reconocido = distancia < umbral and label_id in labels_clasico
                 nombre_final = labels_clasico[label_id] if reconocido else "Desconocido"
-                conf = calcular_confianza_pct(float(distancia), umbral, reconocido, es_similitud=False)
+                conf = calcular_confianza_pct(float(distancia), umbral, reconocido, es_probabilidad=False)
                 resultados_crudos.append(
                     ResultadoRostro(x, y, w, h, nombre_final, reconocido, float(distancia), conf)
                 )
@@ -849,91 +835,297 @@ class MotorReconocimiento:
         self._ultimos_resultados = suavizados
         return suavizados
 
-    def _seleccionar_prototipos_diversos(
-        self, embeddings: List[np.ndarray], max_prototipos: int = 12
-    ) -> Tuple[np.ndarray, np.ndarray]:
-        """Calcula centroide normalizado y elige embeddings diversos (distintas poses/iluminación)."""
-        matriz = np.vstack(embeddings).astype(np.float32)
-        centroide = normalizar_l2(np.mean(matriz, axis=0))
+    def _generar_negativos_sinteticos(
+        self, bases_por_clase: Dict[int, List[np.ndarray]], n_neg: int, seed: int
+    ) -> List[np.ndarray]:
+        """Crea ejemplos OOD (ruido y quimeras superiores/oculares) sin alterar la zona de barba."""
+        rng = np.random.default_rng(seed)
+        w, h = TAMANO_ROSTRO_CNN
+        clases_disp = [c for c, lst in bases_por_clase.items() if lst]
+        salida: List[np.ndarray] = []
 
-        if len(embeddings) <= max_prototipos:
-            return centroide, matriz
+        if len(clases_disp) < 2:
+            for _ in range(n_neg):
+                ruido = rng.integers(0, 255, size=(h, w), dtype=np.uint8)
+                neg_img = preprocesar_rostro(ruido, TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
+                salida.append(neg_img.astype(np.float32))
+            return salida
 
-        # Empezamos con el más cercano al centroide y vamos agregando los más distintos entre sí
-        sims_cent = matriz @ centroide
-        elegidos = [int(np.argmax(sims_cent))]
-        min_dist_al_grupo = 1.0 - (matriz @ matriz[elegidos[0]])
-
-        while len(elegidos) < max_prototipos:
-            siguiente = int(np.argmax(min_dist_al_grupo))
-            if siguiente in elegidos:
-                break
-            elegidos.append(siguiente)
-            nuevas_dists = 1.0 - (matriz @ matriz[siguiente])
-            min_dist_al_grupo = np.minimum(min_dist_al_grupo, nuevas_dists)
-
-        return centroide, matriz[elegidos]
-
-    def _entrenar_sface(
-        self, personas: List[PersonaInfo], notificar: Callable[[str], None]
-    ) -> Tuple[int, int]:
-        cache_previo = self._leer_cache_sface()
-        nuevo_cache: Dict[str, Tuple[str, np.ndarray, np.ndarray]] = {}
-        total_procesadas = 0
-
-        for persona in personas:
-            if persona.total_fotos <= 0:
-                continue
-            carpeta = self.gestor.dataset_dir / persona.nombre
-            firma = self.gestor.firma_carpeta(carpeta)
-
-            if persona.nombre in cache_previo and cache_previo[persona.nombre][0] == firma:
-                nuevo_cache[persona.nombre] = cache_previo[persona.nombre]
-                continue
-
-            notificar(f"Extrayendo rasgos faciales de {persona.nombre}...")
-            imgs = self.gestor._imagenes_en_carpeta(carpeta)
-            if not imgs:
-                continue
-
-            # Tomamos hasta 40 muestras distribuidas uniformemente para cubrir todo el registro
-            if len(imgs) > 40:
-                indices = np.linspace(0, len(imgs) - 1, 40, dtype=int)
-                muestras = [imgs[i] for i in indices]
+        for _ in range(n_neg):
+            r = rng.random()
+            if r < 0.12:
+                ruido = rng.integers(0, 255, size=(h, w), dtype=np.uint8)
+                neg_img = preprocesar_rostro(ruido, TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
             else:
-                muestras = imgs
+                c1, c2 = rng.choice(clases_disp, size=2, replace=False)
+                im1 = bases_por_clase[int(c1)][int(rng.integers(0, len(bases_por_clase[int(c1)])))]
+                im2 = bases_por_clase[int(c2)][int(rng.integers(0, len(bases_por_clase[int(c2)])))]
+                if r < 0.45:
+                    a = float(rng.uniform(0.35, 0.65))
+                    neg_img = a * im1 + (1.0 - a) * im2
+                elif r < 0.68:
+                    neg_img = im1.copy()
+                    corte = int(rng.integers(20, 32))
+                    neg_img[:corte, :] = im2[:corte, :]
+                elif r < 0.86:
+                    neg_img = im1.copy()
+                    corte = int(rng.integers(24, 40))
+                    neg_img[:, corte:] = im2[:, corte:]
+                else:
+                    neg_img = im1.copy()
+                    neg_img[14:36, 12:52] = im2[14:36, 12:52]
+            salida.append(neg_img.astype(np.float32))
 
-            embs: List[np.ndarray] = []
-            for img_path in muestras:
-                img_bgr = leer_bgr_utf8(img_path)
-                if img_bgr is None:
+        return salida
+
+    def _aumentar_datos_entrenamiento(
+        self, imgs_crudas: List[np.ndarray], y_ids: np.ndarray, n_clases: int, seed: int = 42
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """Genera variaciones (luz, giro, barba/lentes) y clase auxiliar Desconocido para OOD."""
+        rng = np.random.default_rng(seed)
+        w, h = TAMANO_ROSTRO_CNN
+        x_aug: List[np.ndarray] = []
+        y_aug: List[int] = []
+        bases_por_clase: Dict[int, List[np.ndarray]] = {}
+
+        for img, label in zip(imgs_crudas, y_ids):
+            lbl = int(label)
+            base_resized = cv.resize(img, TAMANO_ROSTRO_CNN, interpolation=cv.INTER_CUBIC)
+            proc_base = preprocesar_rostro(base_resized, TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
+            x_aug.append(proc_base)
+            y_aug.append(lbl)
+            bases_por_clase.setdefault(lbl, []).append(proc_base)
+
+            for intento in range(2):
+                var = base_resized.copy()
+                if rng.random() < 0.5:
+                    var = cv.flip(var, 1)
+
+                angulo = float(rng.uniform(-10.0, 10.0))
+                dx = float(rng.uniform(-3.0, 3.0))
+                dy = float(rng.uniform(-3.0, 3.0))
+                mat = cv.getRotationMatrix2D((w * 0.5, h * 0.5), angulo, 1.0)
+                mat[0, 2] += dx
+                mat[1, 2] += dy
+                var = cv.warpAffine(var, mat, (w, h), borderMode=cv.BORDER_REFLECT_101)
+
+                # Variación de brillo/contraste antes de Retinex para simular distinta iluminación
+                alpha = float(rng.uniform(0.75, 1.30))
+                beta = float(rng.uniform(-24.0, 24.0))
+                var = np.clip(var.astype(np.float32) * alpha + beta, 0, 255).astype(np.uint8)
+
+                # En la segunda variación simulamos con frecuencia barba o lentes (cutout parcial)
+                if intento == 1 and rng.random() < 0.70:
+                    if rng.random() < 0.70:
+                        y_ini = int(h * rng.uniform(0.66, 0.78))
+                        var[y_ini:, :] = int(rng.uniform(15, 45))
+                    else:
+                        y1 = int(h * 0.30)
+                        y2 = int(h * 0.43)
+                        var[y1:y2, int(w * 0.15):int(w * 0.85)] = int(rng.uniform(20, 50))
+
+                proc_var = preprocesar_rostro(var, TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
+                x_aug.append(proc_var)
+                y_aug.append(lbl)
+
+        negs = self._generar_negativos_sinteticos(
+            bases_por_clase, max(160, int(len(imgs_crudas) * 1.1)), seed=seed + 35
+        )
+        x_aug.extend(negs)
+        y_aug.extend([n_clases] * len(negs))
+
+        orden = rng.permutation(len(x_aug))
+        x_np = np.array(x_aug, dtype=np.float32)[orden][..., np.newaxis]
+        y_np = np.array(y_aug, dtype=np.int32)[orden]
+        return x_np, y_np
+
+    def _split_estratificado_seguro(
+        self, indices: np.ndarray, y: np.ndarray, test_size: float, seed: int
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        conteo = Counter(y.tolist())
+        usar_strat = len(conteo) >= 2 and min(conteo.values()) >= 2 and int(len(y) * test_size) >= len(conteo)
+        return train_test_split(
+            indices,
+            test_size=test_size,
+            random_state=seed,
+            stratify=y if usar_strat else None,
+        )
+
+    def _entrenar_cnn(
+        self,
+        activas: List[PersonaInfo],
+        notificar: Callable[[str], None],
+        inicio: float,
+    ) -> ResumenEntrenamiento:
+        tf, keras = _importar_tf()
+        notificar("Cargando dataset para CNN propia...")
+
+        imgs_crudas: List[np.ndarray] = []
+        y_list: List[int] = []
+        label_map: Dict[int, str] = {}
+
+        for label_id, persona in enumerate(activas):
+            carpeta = self.gestor.dataset_dir / persona.nombre
+            cargadas = 0
+            for img_path in self.gestor._imagenes_en_carpeta(carpeta):
+                img = leer_gris_utf8(img_path)
+                if img is None:
                     continue
-                emb = self._extraer_embedding_sface(img_bgr, None, None)
-                if emb is not None:
-                    embs.append(emb)
-                    total_procesadas += 1
+                imgs_crudas.append(img)
+                y_list.append(label_id)
+                cargadas += 1
+            if cargadas > 0:
+                label_map[label_id] = persona.nombre
 
-            if embs:
-                cent, prot = self._seleccionar_prototipos_diversos(embs, max_prototipos=12)
-                nuevo_cache[persona.nombre] = (firma, cent, prot)
+        n_clases = len(label_map)
+        if n_clases < 2 or len(imgs_crudas) < 20:
+            return ResumenEntrenamiento(
+                exito=False,
+                mensaje="La CNN propia requiere al menos 2 personas activas con suficientes fotos.",
+                personas_activas=n_clases,
+                total_imagenes=len(imgs_crudas),
+                modelos_entrenados=[],
+                tiempo_seg=round(time.perf_counter() - inicio, 2),
+            )
 
-        self._guardar_cache_sface(nuevo_cache)
-        activas = [p for p in personas if p.activo and p.nombre in nuevo_cache]
-        nuevo_indice = {p.nombre: (nuevo_cache[p.nombre][1], nuevo_cache[p.nombre][2]) for p in activas}
+        y_np = np.array(y_list, dtype=np.int32)
+        idx_todos = np.arange(len(imgs_crudas))
+        idx_train_val, idx_test = self._split_estratificado_seguro(idx_todos, y_np, 0.20, seed=42)
+        idx_train, idx_val = self._split_estratificado_seguro(
+            idx_train_val, y_np[idx_train_val], 0.20, seed=13
+        )
+
+        notificar("Aplicando aumento de datos (luz/barba/desconocidos)...")
+        x_train, y_train_aug = self._aumentar_datos_entrenamiento(
+            [imgs_crudas[i] for i in idx_train], y_np[idx_train], n_clases=n_clases, seed=42
+        )
+        x_val_list: List[np.ndarray] = []
+        bases_val: Dict[int, List[np.ndarray]] = {}
+        for i in idx_val:
+            proc_i = preprocesar_rostro(imgs_crudas[i], TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
+            x_val_list.append(proc_i)
+            bases_val.setdefault(int(y_np[i]), []).append(proc_i)
+
+        x_val = np.stack(x_val_list, axis=0)[..., np.newaxis]
+        negs_val = self._generar_negativos_sinteticos(
+            bases_val, max(24, len(idx_val) // 2), seed=99
+        )
+        x_val_fit = np.concatenate(
+            [x_val, np.array(negs_val, dtype=np.float32)[..., np.newaxis]], axis=0
+        )
+        x_test = np.stack(
+            [preprocesar_rostro(imgs_crudas[i], TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0 for i in idx_test],
+            axis=0,
+        )[..., np.newaxis]
+
+        n_salidas = n_clases + 1  # última neurona = clase sintética Desconocido
+        y_train_oh = keras.utils.to_categorical(y_train_aug, num_classes=n_salidas)
+        y_val_fit_ids = np.concatenate(
+            [y_np[idx_val], np.full(len(negs_val), n_clases, dtype=np.int32)]
+        )
+        y_val_fit_oh = keras.utils.to_categorical(y_val_fit_ids, num_classes=n_salidas)
+        y_test_oh = keras.utils.to_categorical(y_np[idx_test], num_classes=n_salidas)
+
+        notificar("Entrenando CNN propia desde cero...")
+        keras.utils.set_random_seed(42)
+        modelo = self._construir_cnn_propia(n_salidas)
+        callbacks = [
+            keras.callbacks.EarlyStopping(
+                monitor="val_loss", patience=5, restore_best_weights=True
+            ),
+            keras.callbacks.ReduceLROnPlateau(
+                monitor="val_loss", factor=0.5, patience=2, min_lr=1e-5
+            ),
+        ]
+        hist = modelo.fit(
+            x_train,
+            y_train_oh,
+            batch_size=32,
+            epochs=22,
+            verbose=0,
+            validation_data=(x_val_fit, y_val_fit_oh),
+            callbacks=callbacks,
+        )
+
+        _, test_acc = modelo.evaluate(x_test, y_test_oh, verbose=0)
+        val_accs = hist.history.get("val_accuracy", [0.0])
+        val_acc = float(max(val_accs)) if val_accs else 0.0
+        epocas_reales = len(hist.history.get("loss", []))
+
+        notificar("Calibrando centroides de rechazo...")
+        modelo_dual = self._construir_modelo_dual(modelo)
+        _, embs_val_t = modelo_dual(tf.constant(x_val), training=False)
+        embs_val = embs_val_t.numpy()
+        y_val_ids = y_np[idx_val]
+        media_global = np.mean(embs_val, axis=0).astype(np.float32)
+
+        centroides: Dict[str, List[float]] = {}
+        centroides_np: Dict[str, np.ndarray] = {}
+        umbrales_emb: Dict[str, float] = {}
+        for cid, nombre in label_map.items():
+            embs_c = [embs_val[i] for i in range(len(y_val_ids)) if y_val_ids[i] == cid]
+            if not embs_c:
+                continue
+            mat_c = np.vstack(embs_c).astype(np.float32)
+            cent_dir = normalizar_l2(np.mean(mat_c, axis=0) - media_global)
+            sims = np.array(
+                [float(np.dot(normalizar_l2(e - media_global), cent_dir)) for e in mat_c],
+                dtype=np.float32,
+            )
+            umbral_c = float(np.clip(np.percentile(sims, 5) - 0.24, 0.42, 0.68))
+            centroides[nombre] = [float(v) for v in cent_dir.tolist()]
+            centroides_np[nombre] = cent_dir
+            umbrales_emb[nombre] = umbral_c
+
+        duracion = round(time.perf_counter() - inicio, 2)
+        metricas = {
+            "val_accuracy": round(val_acc, 4),
+            "test_accuracy": round(float(test_acc), 4),
+            "epocas": int(epocas_reales),
+            "tiempo_seg": duracion,
+            "personas_activas": n_clases,
+            "total_imagenes": len(imgs_crudas),
+        }
+
+        ruta_keras = self.base_dir / str(CONFIG_MODELOS["CNN"]["archivo"])
+        self._guardar_archivo_seguro(modelo.save, ruta_keras, ".keras")
+
+        meta_payload = {
+            "labels": {str(k): v for k, v in label_map.items()},
+            "centroides": centroides,
+            "umbrales_emb": umbrales_emb,
+            "media_global": [float(v) for v in media_global.tolist()],
+            "metricas": metricas,
+        }
+        with self.cnn_meta_path.open("w", encoding="utf-8") as f:
+            json.dump(meta_payload, f, ensure_ascii=False, indent=2)
+
+        self.gestor.guardar_firma_modelo("CNN", self.gestor.firma_dataset_activo())
 
         with self._lock:
-            self.indice_sface = nuevo_indice
+            self.cnn_dual = modelo_dual
+            self.cnn_labels = label_map
+            self.cnn_centroides = centroides_np
+            self.cnn_umbrales_emb = umbrales_emb
+            self.cnn_media_global = media_global
+            self.metricas_cnn = metricas
             self.rastreador.reiniciar()
 
-        total_activas_fotos = sum(p.total_fotos for p in activas)
-        return len(activas), total_activas_fotos
+        return ResumenEntrenamiento(
+            exito=True,
+            mensaje=f"CNN lista en {duracion:.1f}s · Test {test_acc:.1%} · {n_clases} activas",
+            personas_activas=n_clases,
+            total_imagenes=len(imgs_crudas),
+            modelos_entrenados=["CNN"],
+            tiempo_seg=duracion,
+        )
 
     def entrenar(
         self,
         callback_estado: Optional[Callable[[str], None]] = None,
         solo_modelo: Optional[str] = None,
     ) -> ResumenEntrenamiento:
-        """Entrena únicamente el modelo indicado (o el activo) para mantener actualizaciones rápidas."""
+        """Entrena únicamente el modelo indicado (o el activo) para mantener actualizaciones ágiles."""
         inicio = time.perf_counter()
         modelo_obj = solo_modelo or self.tipo_modelo
 
@@ -945,12 +1137,21 @@ class MotorReconocimiento:
         activas = [p for p in personas if p.activo and p.total_fotos > 0]
 
         if not activas:
-            if modelo_obj == "SFace":
-                # Conservamos cache de desactivadas para reactivar al instante, pero limpiamos activas
-                self._entrenar_sface(personas, notificar)
-                self.gestor.guardar_firma_modelo("SFace", self.gestor.firma_dataset_activo())
-            else:
-                with self._lock:
+            with self._lock:
+                if modelo_obj == "CNN":
+                    for r in (
+                        self.base_dir / str(CONFIG_MODELOS["CNN"]["archivo"]),
+                        self.cnn_meta_path,
+                    ):
+                        if r.exists():
+                            r.unlink()
+                    self.cnn_dual = None
+                    self.cnn_labels = {}
+                    self.cnn_centroides = {}
+                    self.cnn_umbrales_emb = {}
+                    self.cnn_media_global = None
+                    self.metricas_cnn = {}
+                else:
                     with self.labels_path.open("w", encoding="utf-8") as f:
                         json.dump({}, f, ensure_ascii=False, indent=4)
                     ruta_xml = self.base_dir / str(CONFIG_MODELOS[modelo_obj]["archivo"])
@@ -958,8 +1159,8 @@ class MotorReconocimiento:
                         ruta_xml.unlink()
                     self.labels = {}
                     self.reconocedor_clasico = None
-                    self.rastreador.reiniciar()
-                    self.gestor.guardar_firma_modelo(modelo_obj, self.gestor.firma_dataset_activo())
+                self.rastreador.reiniciar()
+                self.gestor.guardar_firma_modelo(modelo_obj, self.gestor.firma_dataset_activo())
 
             return ResumenEntrenamiento(
                 exito=True,
@@ -970,37 +1171,15 @@ class MotorReconocimiento:
                 tiempo_seg=round(time.perf_counter() - inicio, 2),
             )
 
-        if modelo_obj == "SFace":
-            if self.sface is None:
-                return ResumenEntrenamiento(
-                    exito=False,
-                    mensaje="No se encontró el modelo ONNX de SFace en data/.",
-                    personas_activas=0,
-                    total_imagenes=0,
-                    modelos_entrenados=[],
-                    tiempo_seg=round(time.perf_counter() - inicio, 2),
-                )
-            notificar("Actualizando índice facial SFace...")
-            n_act, n_imgs = self._entrenar_sface(personas, notificar)
-            self.gestor.guardar_firma_modelo("SFace", self.gestor.firma_dataset_activo())
-            duracion = round(time.perf_counter() - inicio, 2)
-            return ResumenEntrenamiento(
-                exito=True,
-                mensaje=f"SFace listo en {duracion:.2f}s · {n_act} activas · {n_imgs} muestras",
-                personas_activas=n_act,
-                total_imagenes=n_imgs,
-                modelos_entrenados=["SFace"],
-                tiempo_seg=duracion,
-            )
+        if modelo_obj in ("CNN", "Fisherfaces") and len(activas) < 2:
+            modelo_obj = "LBPH"
+            with self._lock:
+                self.tipo_modelo = "LBPH"
+
+        if modelo_obj == "CNN":
+            return self._entrenar_cnn(activas, notificar, inicio)
 
         # Entrenamiento bajo demanda de un solo modelo clásico (LBPH / Eigenfaces / Fisherfaces)
-        if modelo_obj == "Fisherfaces" and len(activas) < 2:
-            modelo_obj = "SFace" if self.sface is not None else "LBPH"
-            with self._lock:
-                self.tipo_modelo = modelo_obj
-            if modelo_obj == "SFace":
-                return self.entrenar(callback_estado=callback_estado, solo_modelo="SFace")
-
         notificar(f"Leyendo imágenes para {modelo_obj}...")
         faces_data: List[np.ndarray] = []
         labels_list: List[int] = []
@@ -1013,7 +1192,7 @@ class MotorReconocimiento:
                 img = leer_gris_utf8(img_path)
                 if img is None:
                     continue
-                faces_data.append(preprocesar_rostro(img))
+                faces_data.append(preprocesar_rostro(img, TAMANO_ROSTRO_CLASICO))
                 labels_list.append(label_id)
                 cargadas += 1
             if cargadas > 0:

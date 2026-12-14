@@ -25,7 +25,7 @@ from sklearn.tree import DecisionTreeClassifier
 MIN_MUESTRAS = 30
 NUM_CLASES = 9
 GRID_SIZE = 24
-RADAR_RADIUS_BASE = 460.0
+RADAR_RADIUS_BASE = 460.0 
 
 
 @dataclass

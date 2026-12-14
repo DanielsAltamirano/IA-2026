@@ -1,7 +1,13 @@
 {
-    "desactivados": [],
-    "preproc_version": "sface_retinex_v2",
+    "desactivados": [
+        "Cris",
+        "Raul"
+    ],
+    "preproc_version": "cnn_propia_v3",
     "firmas_modelos": {
-        "SFace": "86a7d79fb425"
+        "SFace": "77703533ef8e",
+        "CNN": "2fef66812221",
+        "LBPH": "2fef66812221",
+        "Fisherfaces": "2fef66812221"
     }
 }
