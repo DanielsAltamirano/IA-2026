@@ -1,13 +1,9 @@
 {
-    "desactivados": [
-        "Cris",
-        "Raul"
-    ],
-    "preproc_version": "cnn_propia_v3",
+    "desactivados": [],
+    "preproc_version": "cnn_propia_v4",
     "firmas_modelos": {
-        "SFace": "77703533ef8e",
-        "CNN": "2fef66812221",
-        "LBPH": "2fef66812221",
-        "Fisherfaces": "2fef66812221"
-    }
+        "LBPH": "d3354f745d64",
+        "CNN": "e24acaacdfa6"
+    },
+    "camara_preferida": "S26 Ultra de Daniels (Windows Virtual Camera)"
 }

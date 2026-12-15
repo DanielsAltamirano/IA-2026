@@ -103,7 +103,7 @@ class AppReconocimientoCatastrofes(ctk.CTk):
         self._configurar_ventana()
         self.configure(fg_color=PALETA["fondo"])
 
-        self.motor = MotorCatastrofes(BASE_DIR, modelo_inicial="MobileNetV2")
+        self.motor = MotorCatastrofes(BASE_DIR, modelo_inicial="CNN Propia")
         self.worker = WorkerInferenciaAsync(self.motor)
 
         # Estado de fuente de entrada y reproducción
@@ -687,23 +687,27 @@ class AppReconocimientoCatastrofes(ctk.CTk):
         card.grid(row=0, column=0, sticky="ew", pady=(0, 12))
         card.grid_columnconfigure(0, weight=1)
 
+        cab_mod = ctk.CTkFrame(card, fg_color="transparent")
+        cab_mod.grid(row=0, column=0, sticky="ew", padx=16, pady=(14, 6))
+        cab_mod.grid_columnconfigure(0, weight=1)
+
         ctk.CTkLabel(
-            card,
-            text="Arquitectura CNN activa",
+            cab_mod,
+            text="Arquitectura CNN Propia",
             font=(FUENTE_UI, 15, "bold"),
             text_color=PALETA["texto"],
-        ).grid(row=0, column=0, sticky="w", padx=16, pady=(14, 8))
+        ).grid(row=0, column=0, sticky="w")
 
-        self.seg_modelo = ctk.CTkSegmentedButton(
-            card,
-            values=["MobileNetV2", "CNN Propia"],
-            command=self._al_cambiar_modelo,
-            height=34,
-            corner_radius=11,
-            font=(FUENTE_UI, 12, "bold"),
-        )
-        self.seg_modelo.set(self.motor.tipo_modelo)
-        self.seg_modelo.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 8))
+        ctk.CTkLabel(
+            cab_mod,
+            text="100% desde cero",
+            font=(FUENTE_UI, 11, "bold"),
+            fg_color=PALETA["subtarjeta"],
+            text_color=PALETA["acento"],
+            corner_radius=10,
+            padx=10,
+            pady=2,
+        ).grid(row=0, column=1, sticky="e")
 
         self.lbl_desc_modelo = ctk.CTkLabel(
             card,
@@ -714,7 +718,7 @@ class AppReconocimientoCatastrofes(ctk.CTk):
             justify="left",
             anchor="w",
         )
-        self.lbl_desc_modelo.grid(row=2, column=0, sticky="ew", padx=16, pady=(0, 10))
+        self.lbl_desc_modelo.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 10))
 
         self.lbl_metricas_modelo = ctk.CTkLabel(
             card,
@@ -728,7 +732,7 @@ class AppReconocimientoCatastrofes(ctk.CTk):
             anchor="w",
             justify="left",
         )
-        self.lbl_metricas_modelo.grid(row=3, column=0, sticky="ew", padx=16, pady=(0, 14))
+        self.lbl_metricas_modelo.grid(row=2, column=0, sticky="ew", padx=16, pady=(0, 14))
 
         # Calibración en tiempo real
         card_cal = ctk.CTkFrame(
@@ -806,7 +810,7 @@ class AppReconocimientoCatastrofes(ctk.CTk):
 
         self.btn_reentrenar = ctk.CTkButton(
             card_train,
-            text="Reentrenar modelo activo",
+            text="Reentrenar CNN Propia",
             command=self._lanzar_reentrenamiento,
             fg_color=PALETA["acento"],
             hover_color=PALETA["acento_hover"],
@@ -1432,36 +1436,6 @@ class AppReconocimientoCatastrofes(ctk.CTk):
     # ------------------------------------------------------------------
     # Control de modelo, calibración y reentrenamiento en hilo secundario
     # ------------------------------------------------------------------
-    def _al_cambiar_modelo(self, nuevo_modelo: str) -> None:
-        if self._ocupado_modelo or nuevo_modelo == self.motor.tipo_modelo:
-            return
-        self._ocupado_modelo = True
-        self.seg_modelo.configure(state="disabled")
-        self.btn_reentrenar.configure(state="disabled")
-        self.lbl_estado_entreno.configure(text=f"Cargando {nuevo_modelo}...")
-        self._actualizar_pill_estado()
-
-        def tarea() -> None:
-            ok = self.motor.cargar_modelo(nuevo_modelo)
-            self._programar_ui(lambda: self._al_terminar_cambio_modelo(nuevo_modelo, ok))
-
-        threading.Thread(target=tarea, daemon=True).start()
-
-    def _al_terminar_cambio_modelo(self, nombre_modelo: str, ok: bool) -> None:
-        self._ocupado_modelo = False
-        self.seg_modelo.configure(state="normal")
-        self.btn_reentrenar.configure(state="normal")
-        self.worker.reiniciar_estado()
-        self.lbl_desc_modelo.configure(text=str(CONFIG_MODELOS[nombre_modelo]["descripcion"]))
-        self._actualizar_info_metricas()
-        if ok:
-            self.lbl_estado_entreno.configure(text=f"Modelo activo: {nombre_modelo}")
-        else:
-            self.lbl_estado_entreno.configure(
-                text=f"{nombre_modelo} aún no tiene pesos guardados. Pulsa Reentrenar."
-            )
-        self._actualizar_pill_estado()
-
     def _actualizar_info_metricas(self) -> None:
         metricas = self.motor.leer_metricas()
         info = metricas.get(self.motor.tipo_modelo)
@@ -1474,10 +1448,11 @@ class AppReconocimientoCatastrofes(ctk.CTk):
         f1 = float(info.get("macro_f1", 0.0)) * 100.0
         lat = float(info.get("latencia_tflite_ms", 0.0))
         peso = float(info.get("peso_tflite_mb", 0.0))
+        params = int(info.get("parametros", 0))
         self.lbl_metricas_modelo.configure(
             text=(
                 f"Precisión Test: {acc:.1f}%   ·   Macro F1: {f1:.1f}%\n"
-                f"Latencia TFLite CPU: {lat:.1f} ms/frame   ·   Peso: {peso:.1f} MB"
+                f"Latencia CPU: {lat:.1f} ms/frame   ·   {peso:.2f} MB ({params:,} params)"
             )
         )
 
@@ -1496,7 +1471,6 @@ class AppReconocimientoCatastrofes(ctk.CTk):
             return
         objetivo = self.motor.tipo_modelo
         self._ocupado_modelo = True
-        self.seg_modelo.configure(state="disabled")
         self.btn_reentrenar.configure(state="disabled")
         self.barra_entreno.set(0.02)
         self.lbl_estado_entreno.configure(text=f"Iniciando reentrenamiento de {objetivo}...")
@@ -1526,7 +1500,6 @@ class AppReconocimientoCatastrofes(ctk.CTk):
         self, resumen: Optional[Dict[str, object]], error: Optional[str]
     ) -> None:
         self._ocupado_modelo = False
-        self.seg_modelo.configure(state="normal")
         self.btn_reentrenar.configure(state="normal")
         self.worker.reiniciar_estado()
         if error:

@@ -14,7 +14,6 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 import cv2 as cv
 import numpy as np
 import requests
-from tensorflow import keras
 
 BASE_DIR = Path(__file__).resolve().parent
 DATASET_DIR = BASE_DIR / "dataset"
@@ -31,7 +30,7 @@ MAX_RELACION_ASPECTO = 2.4
 MIN_SATURACION_MEDIA = 16.0
 MIN_NITIDEZ_LAPLACIANO = 40.0
 UMBRAL_DHASH_HAMMING = 6
-FACTOR_SOBREMUESTREO = 1.38
+FACTOR_SOBREMUESTREO = 1.0
 
 TERMINOS_RUIDO = (
     "map", "diagram", "chart", "logo", "flag", "icon", "graph", "satellite",
@@ -544,124 +543,6 @@ def descargar_imagen(url: str) -> Optional[bytes]:
     return None
 
 
-def purgar_outliers_visuales(por_clase: int) -> Dict[str, int]:
-    """Filtra outliers visuales y casi-duplicados usando embeddings MobileNetV2 ImageNet."""
-    print("\n=== Depuración visual con embeddings MobileNetV2 (ImageNet) ===", flush=True)
-    extractor = keras.applications.MobileNetV2(
-        input_shape=(224, 224, 3),
-        include_top=False,
-        pooling="avg",
-        weights="imagenet",
-    )
-
-    clases = sorted(FUENTES_CLASES.keys())
-    rutas_por_clase: Dict[str, List[Path]] = {}
-    embs_por_clase: Dict[str, np.ndarray] = {}
-
-    for clase in clases:
-        carpeta = DATASET_DIR / clase
-        archivos = sorted(carpeta.glob("*.jpg"))
-        imgs_rgb: List[np.ndarray] = []
-        rutas_validas: List[Path] = []
-        for ruta in archivos:
-            bgr = leer_bgr_utf8(ruta)
-            if bgr is None:
-                ruta.unlink(missing_ok=True)
-                continue
-            redim = cv.resize(bgr, (224, 224), interpolation=cv.INTER_AREA)
-            imgs_rgb.append(cv.cvtColor(redim, cv.COLOR_BGR2RGB))
-            rutas_validas.append(ruta)
-
-        if not imgs_rgb:
-            rutas_por_clase[clase] = []
-            embs_por_clase[clase] = np.zeros((0, 1280), dtype=np.float32)
-            continue
-
-        arr = (np.asarray(imgs_rgb, dtype=np.float32) / 127.5) - 1.0
-        vecs = extractor.predict(arr, batch_size=32, verbose=0).astype(np.float32)
-        normas = np.linalg.norm(vecs, axis=1, keepdims=True) + 1e-8
-        vecs = vecs / normas
-        rutas_por_clase[clase] = rutas_validas
-        embs_por_clase[clase] = vecs
-
-    # Centroides robustos: promedio del 70% más cercano al centroide inicial
-    centroides: Dict[str, np.ndarray] = {}
-    for clase in clases:
-        vecs = embs_por_clase[clase]
-        if len(vecs) == 0:
-            continue
-        c0 = np.mean(vecs, axis=0)
-        c0 = c0 / (np.linalg.norm(c0) + 1e-8)
-        sims = vecs @ c0
-        k_top = max(1, int(round(len(vecs) * 0.70)))
-        idx_top = np.argsort(sims)[-k_top:]
-        c1 = np.mean(vecs[idx_top], axis=0)
-        centroides[clase] = c1 / (np.linalg.norm(c1) + 1e-8)
-
-    conteos_finales: Dict[str, int] = {}
-    for clase in clases:
-        rutas = rutas_por_clase[clase]
-        vecs = embs_por_clase[clase]
-        if len(rutas) == 0:
-            conteos_finales[clase] = 0
-            continue
-
-        c_propio = centroides[clase]
-        otros_c = [centroides[o] for o in clases if o != clase and o in centroides]
-        sim_propia = vecs @ c_propio
-        if otros_c:
-            sims_otros = np.max(np.stack([vecs @ co for co in otros_c], axis=1), axis=1)
-        else:
-            sims_otros = np.zeros_like(sim_propia)
-
-        margenes = sim_propia - sims_otros
-        orden = np.argsort(margenes)[::-1]
-
-        # Descartar outliers extremos (margen < -0.06) manteniendo al menos 210 por clase
-        candidatos_filtrados = [
-            int(idx) for idx in orden if float(margenes[idx]) >= -0.06
-        ]
-        if len(candidatos_filtrados) < min(210, len(rutas)):
-            candidatos_filtrados = [int(idx) for idx in orden[: min(210, len(rutas))]]
-
-        seleccionadas: List[int] = []
-        for idx in candidatos_filtrados:
-            if len(seleccionadas) >= por_clase:
-                break
-            vec = vecs[idx]
-            if seleccionadas:
-                sim_max_interna = float(np.max(vecs[seleccionadas] @ vec))
-                if sim_max_interna > 0.94:
-                    continue
-            seleccionadas.append(int(idx))
-
-        # Si la dedup estricta dejó menos de por_clase, completar con mejor margen restante
-        if len(seleccionadas) < min(por_clase, len(candidatos_filtrados)):
-            sel_set = set(seleccionadas)
-            for idx in candidatos_filtrados:
-                if len(seleccionadas) >= por_clase:
-                    break
-                if int(idx) not in sel_set:
-                    seleccionadas.append(int(idx))
-                    sel_set.add(int(idx))
-
-        mantener = set(seleccionadas)
-        eliminadas = 0
-        for i, ruta in enumerate(rutas):
-            if i not in mantener:
-                ruta.unlink(missing_ok=True)
-                eliminadas += 1
-
-        margen_min = float(np.min(margenes[seleccionadas])) if seleccionadas else 0.0
-        conteos_finales[clase] = len(seleccionadas)
-        print(
-            f"  [{clase}] Conservadas: {len(seleccionadas)} | Purgadas: {eliminadas} | Margen min: {margen_min:+.3f}",
-            flush=True,
-        )
-
-    return conteos_finales
-
-
 def construir_dataset(por_clase: int = 260, limpiar: bool = False) -> Dict[str, int]:
     if limpiar and DATASET_DIR.exists():
         print("Limpiando dataset previo para reconstrucción curada...", flush=True)
@@ -751,9 +632,7 @@ def construir_dataset(por_clase: int = 260, limpiar: bool = False) -> Dict[str, 
                             print(f"  [{clase}] {conteos[clase]}/{meta_objetivo} descargadas...", flush=True)
 
         guardar_titulos_clase(clase, titulos_clase)
-        print(f"[{clase}] Pool descargado: {conteos[clase]} imagenes (+{descargadas} nuevas).", flush=True)
-
-    conteos_finales = purgar_outliers_visuales(por_clase=por_clase)
+        print(f"[{clase}] Completado: {conteos[clase]} imagenes (+{descargadas} nuevas).", flush=True)
 
     total_bytes = sum(
         p.stat().st_size
@@ -763,8 +642,8 @@ def construir_dataset(por_clase: int = 260, limpiar: bool = False) -> Dict[str, 
     manifiesto = {
         "generado_utc": datetime.now(timezone.utc).isoformat(),
         "objetivo_por_clase": por_clase,
-        "clases": conteos_finales,
-        "total_imagenes": sum(conteos_finales.values()),
+        "clases": conteos,
+        "total_imagenes": sum(conteos.values()),
         "peso_total_mb": round(total_bytes / (1024 * 1024), 2),
     }
     MANIFIESTO_PATH.write_text(
@@ -772,7 +651,7 @@ def construir_dataset(por_clase: int = 260, limpiar: bool = False) -> Dict[str, 
         encoding="utf-8",
     )
     print(f"\n=== Manifiesto final guardado: {manifiesto['total_imagenes']} imagenes ({manifiesto['peso_total_mb']} MB) ===", flush=True)
-    return conteos_finales
+    return conteos
 
 
 def main() -> None:

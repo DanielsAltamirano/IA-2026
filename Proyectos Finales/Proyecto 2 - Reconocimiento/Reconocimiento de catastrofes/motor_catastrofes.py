@@ -88,17 +88,11 @@ CLASES_CATASTROFES: Dict[str, Dict[str, object]] = {
 }
 
 CONFIG_MODELOS: Dict[str, Dict[str, object]] = {
-    "MobileNetV2": {
-        "img_size": (224, 224),
-        "keras_path": MODELOS_DIR / "catastrofes_mobilenetv2.keras",
-        "tflite_path": MODELOS_DIR / "catastrofes_mobilenetv2.tflite",
-        "descripcion": "Transfer Learning + Fine-Tuning sobre ImageNet (máxima precisión)",
-    },
     "CNN Propia": {
-        "img_size": (128, 128),
-        "keras_path": MODELOS_DIR / "catastrofes_cnn_propia.keras",
-        "tflite_path": MODELOS_DIR / "catastrofes_cnn_propia.tflite",
-        "descripcion": "Red convolucional de 4 bloques entrenada 100% desde cero",
+        "img_size": (96, 96),
+        "keras_path": MODELOS_DIR / "modelo_cnn_catastrofes.keras",
+        "tflite_path": MODELOS_DIR / "modelo_cnn_catastrofes.tflite",
+        "descripcion": "CNN propia desde cero (96×96×3 · 4 bloques Conv2D + GAP/GMP + Dense 128)",
     },
 }
 
@@ -171,52 +165,57 @@ def redimensionar_max_lado(img_bgr: np.ndarray, max_lado: int = 320) -> np.ndarr
     return cv.resize(img_bgr, (nw, nh), interpolation=cv.INTER_AREA)
 
 
-def construir_mobilenetv2(
-    num_clases: int = len(CLASES_ORDENADAS),
-    img_size: Tuple[int, int] = (224, 224),
-) -> keras.Model:
-    """Construye MobileNetV2 lista para Transfer Learning e inferencia TFLite limpia."""
-    entrada = keras.Input(shape=(img_size[0], img_size[1], 3), dtype="float32", name="fotograma")
-    x = layers.Rescaling(1.0 / 127.5, offset=-1.0, name="normalizacion_mobilenet")(entrada)
-    base = keras.applications.MobileNetV2(
-        input_shape=(img_size[0], img_size[1], 3),
-        include_top=False,
-        weights="imagenet",
-    )
-    base.trainable = False
-    x = base(x, training=False)
-    x = layers.GlobalAveragePooling2D(name="gap")(x)
-    x = layers.BatchNormalization(name="bn_cabeza")(x)
-    x = layers.Dropout(0.35, name="drop_1")(x)
-    x = layers.Dense(128, activation="relu", name="densa_128")(x)
-    x = layers.Dropout(0.25, name="drop_2")(x)
-    salida = layers.Dense(num_clases, activation="softmax", name="clasificacion")(x)
-    return keras.Model(inputs=entrada, outputs=salida, name="Catastrofes_MobileNetV2")
-
-
 def construir_cnn_propia(
     num_clases: int = len(CLASES_ORDENADAS),
-    img_size: Tuple[int, int] = (128, 128),
+    img_size: Tuple[int, int] = (96, 96),
 ) -> keras.Model:
-    """Construye una CNN propia de 4 bloques convolucionales entrenada desde cero."""
+    """Arquitectura CNN 100% propia (familia facial/CNNriesgo) para fotograma completo RGB."""
     entrada = keras.Input(shape=(img_size[0], img_size[1], 3), dtype="float32", name="fotograma")
-    x = layers.Rescaling(1.0 / 255.0, name="reescalado_0_1")(entrada)
+    x = layers.Rescaling(1.0 / 255.0, name="normalizacion_0_1")(entrada)
+    reg = keras.regularizers.l2(1e-4)
 
-    for idx, filtros in enumerate((32, 64, 128), start=1):
-        x = layers.Conv2D(filtros, 3, padding="same", use_bias=False, name=f"conv_{idx}")(x)
-        x = layers.BatchNormalization(name=f"bn_{idx}")(x)
-        x = layers.ReLU(name=f"relu_{idx}")(x)
-        x = layers.MaxPooling2D(2, name=f"pool_{idx}")(x)
+    # Bloques 1 y 2
+    for idx, filtros in enumerate((32, 64), start=1):
+        x = layers.Conv2D(
+            filtros, kernel_size=(3, 3), padding="same", use_bias=False,
+            kernel_regularizer=reg, name=f"conv_{idx}",
+        )(x)
+        x = layers.BatchNormalization(momentum=0.90, name=f"bn_{idx}")(x)
+        x = layers.LeakyReLU(negative_slope=0.1, name=f"lrelu_{idx}")(x)
+        x = layers.MaxPooling2D((2, 2), padding="same", name=f"pool_{idx}")(x)
 
-    x = layers.SeparableConv2D(192, 3, padding="same", use_bias=False, name="sepconv_4")(x)
-    x = layers.BatchNormalization(name="bn_4")(x)
-    x = layers.ReLU(name="relu_4")(x)
-    x = layers.GlobalAveragePooling2D(name="gap")(x)
-    x = layers.Dropout(0.40, name="drop_1")(x)
-    x = layers.Dense(96, activation="relu", name="densa_96")(x)
-    x = layers.Dropout(0.25, name="drop_2")(x)
-    salida = layers.Dense(num_clases, activation="softmax", name="clasificacion")(x)
-    return keras.Model(inputs=entrada, outputs=salida, name="Catastrofes_CNN_Propia")
+    # Bloque 3 (doble convolución 128 para rasgos compuestos de escena)
+    for sub in ("3a", "3b"):
+        x = layers.Conv2D(
+            128, kernel_size=(3, 3), padding="same", use_bias=False,
+            kernel_regularizer=reg, name=f"conv_{sub}",
+        )(x)
+        x = layers.BatchNormalization(momentum=0.90, name=f"bn_{sub}")(x)
+        x = layers.LeakyReLU(negative_slope=0.1, name=f"lrelu_{sub}")(x)
+    x = layers.MaxPooling2D((2, 2), padding="same", name="pool_3")(x)
+
+    # Bloque 4
+    x = layers.Conv2D(
+        192, kernel_size=(3, 3), padding="same", use_bias=False,
+        kernel_regularizer=reg, name="conv_4",
+    )(x)
+    x = layers.BatchNormalization(momentum=0.90, name="bn_4")(x)
+    x = layers.LeakyReLU(negative_slope=0.1, name="lrelu_4")(x)
+    x = layers.MaxPooling2D((2, 2), padding="same", name="pool_4")(x)
+
+    # Agregación global invariante a posición (evita el cuello de botella de Flatten)
+    gap = layers.GlobalAveragePooling2D(name="gap")(x)
+    gmp = layers.GlobalMaxPooling2D(name="gmp")(x)
+    x = layers.Concatenate(name="fusion_global")([gap, gmp])
+
+    x = layers.Dropout(0.35, name="drop_1")(x)
+    x = layers.Dense(
+        128, activation="linear", kernel_regularizer=reg, name="embedding_escena"
+    )(x)
+    x = layers.LeakyReLU(negative_slope=0.1, name="lrelu_densa")(x)
+    x = layers.Dropout(0.30, name="drop_2")(x)
+    salida = layers.Dense(num_clases, activation="softmax", name="salida_softmax")(x)
+    return keras.Model(inputs=entrada, outputs=salida, name="cnn_catastrofes_propia")
 
 
 def _evaluar_tflite_muestra(
@@ -290,13 +289,12 @@ def _augment_batch(
 ) -> Tuple[tf.Tensor, tf.Tensor]:
     img = tf.cast(img, tf.float32)
     img = tf.image.random_flip_left_right(img)
-    # Zoom/recorte aleatorio suave (~90%-100% del fotograma)
     escala_pad = (int(round(img_size[0] * 1.10)), int(round(img_size[1] * 1.10)))
     img = tf.image.resize(img, escala_pad, method="bilinear")
     img = tf.image.random_crop(img, size=[img_size[0], img_size[1], 3])
-    img = tf.image.random_brightness(img, max_delta=20.0)
-    img = tf.image.random_contrast(img, lower=0.85, upper=1.15)
-    img = tf.image.random_saturation(img, lower=0.85, upper=1.18)
+    img = tf.image.random_brightness(img, max_delta=14.0)
+    img = tf.image.random_contrast(img, lower=0.88, upper=1.12)
+    img = tf.image.random_saturation(img, lower=0.88, upper=1.15)
     img = tf.clip_by_value(img, 0.0, 255.0)
     return img, tf.one_hot(label, depth=num_clases)
 
@@ -310,6 +308,7 @@ def crear_datasets_tf(
     num_clases: int = len(CLASES_ORDENADAS),
 ) -> Tuple[tf.data.Dataset, tf.data.Dataset]:
     img_size = (int(x_train.shape[1]), int(x_train.shape[2]))
+    rotador = layers.RandomRotation(0.025, fill_mode="reflect", seed=42)
     ds_train = (
         tf.data.Dataset.from_tensor_slices((x_train, y_train))
         .shuffle(min(len(x_train), 2000), seed=42, reshuffle_each_iteration=True)
@@ -318,6 +317,10 @@ def crear_datasets_tf(
             num_parallel_calls=tf.data.AUTOTUNE,
         )
         .batch(batch_size)
+        .map(
+            lambda bx, by: (tf.clip_by_value(rotador(bx, training=True), 0.0, 255.0), by),
+            num_parallel_calls=tf.data.AUTOTUNE,
+        )
         .prefetch(tf.data.AUTOTUNE)
     )
     y_val_oh = keras.utils.to_categorical(y_val, num_classes=num_clases)
@@ -365,12 +368,12 @@ class _CallbackProgreso(keras.callbacks.Callback):
 
 
 def entrenar_y_exportar_modelo(
-    tipo_modelo: str,
+    tipo_modelo: str = "CNN Propia",
     dataset_dir: Path = DATASET_DIR,
     callback_progreso: Optional[Callable[[float, str], None]] = None,
     epocas_rapidas: bool = False,
 ) -> Dict[str, object]:
-    """Entrena un modelo CNN, lo exporta a .keras/.tflite y devuelve sus métricas."""
+    """Entrena la CNN propia desde cero, la exporta a .keras/.tflite y devuelve métricas."""
     if tipo_modelo not in CONFIG_MODELOS:
         raise ValueError(f"Modelo desconocido: {tipo_modelo}")
 
@@ -382,103 +385,45 @@ def entrenar_y_exportar_modelo(
     if callback_progreso:
         callback_progreso(0.05, f"Cargando dataset ({img_size[0]}×{img_size[1]})...")
 
+    keras.utils.set_random_seed(42)
     x_all, y_all = cargar_arrays_dataset(dataset_dir, img_size=img_size)
     x_train, x_temp, y_train, y_temp = train_test_split(
-        x_all, y_all, test_size=0.30, random_state=42, stratify=y_all
+        x_all, y_all, test_size=0.25, random_state=42, stratify=y_all
     )
     x_val, x_test, y_val, y_test = train_test_split(
         x_temp, y_temp, test_size=0.50, random_state=42, stratify=y_temp
     )
 
-    batch_size = 32 if tipo_modelo == "MobileNetV2" else 32
-    ds_train, ds_val = crear_datasets_tf(x_train, y_train, x_val, y_val, batch_size=batch_size)
+    ds_train, ds_val = crear_datasets_tf(x_train, y_train, x_val, y_val, batch_size=32)
     pesos_clase = calcular_pesos_clase(y_train, len(CLASES_ORDENADAS))
 
     inicio = time.perf_counter()
     loss_fn = keras.losses.CategoricalCrossentropy(label_smoothing=0.05)
-    if tipo_modelo == "MobileNetV2":
-        ep_f1 = 6 if epocas_rapidas else 12
-        ep_f2 = 5 if epocas_rapidas else 10
-        modelo = construir_mobilenetv2(len(CLASES_ORDENADAS), img_size=img_size)
-        modelo.compile(
-            optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-            loss=loss_fn,
-            metrics=["accuracy"],
-        )
-        cb_f1 = [
-            keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
-            keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=2, min_lr=1e-5),
-            _CallbackProgreso(ep_f1 + ep_f2, 0, "MobileNetV2 (Fase 1)", callback_progreso),
-        ]
-        h1 = modelo.fit(
-            ds_train,
-            validation_data=ds_val,
-            epochs=ep_f1,
-            class_weight=pesos_clase,
-            callbacks=cb_f1,
-            verbose=0 if callback_progreso else 1,
-        )
-
-        # Respaldar mejores pesos de Fase 1 antes de fine-tuning
-        pesos_f1 = modelo.get_weights()
-        val_loss_f1 = float(min(h1.history.get("val_loss", [999.0])))
-
-        # Fine-tuning suave de las últimas 25 capas manteniendo BatchNormalization congeladas
-        base = next(c for c in modelo.layers if isinstance(c, keras.Model))
-        base.trainable = True
-        for capa in base.layers[:-25]:
-            capa.trainable = False
-        for capa in base.layers:
-            if isinstance(capa, layers.BatchNormalization):
-                capa.trainable = False
-
-        modelo.compile(
-            optimizer=keras.optimizers.Adam(learning_rate=3e-5),
-            loss=loss_fn,
-            metrics=["accuracy"],
-        )
-        cb_f2 = [
-            keras.callbacks.EarlyStopping(monitor="val_loss", patience=4, restore_best_weights=True),
-            keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=2, min_lr=1e-6),
-            _CallbackProgreso(ep_f1 + ep_f2, ep_f1, "MobileNetV2 (Fine-Tuning)", callback_progreso),
-        ]
-        h2 = modelo.fit(
-            ds_train,
-            validation_data=ds_val,
-            epochs=ep_f2,
-            class_weight=pesos_clase,
-            callbacks=cb_f2,
-            verbose=0 if callback_progreso else 1,
-        )
-        val_loss_f2 = float(min(h2.history.get("val_loss", [999.0])))
-        if val_loss_f2 > val_loss_f1:
-            modelo.set_weights(pesos_f1)
-    else:
-        ep_propia = 12 if epocas_rapidas else 28
-        modelo = construir_cnn_propia(len(CLASES_ORDENADAS), img_size=img_size)
-        modelo.compile(
-            optimizer=keras.optimizers.Adam(learning_rate=1e-3),
-            loss=loss_fn,
-            metrics=["accuracy"],
-        )
-        cb_propia = [
-            keras.callbacks.EarlyStopping(monitor="val_loss", patience=6, restore_best_weights=True),
-            keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=3, min_lr=1e-5),
-            _CallbackProgreso(ep_propia, 0, "CNN Propia", callback_progreso),
-        ]
-        modelo.fit(
-            ds_train,
-            validation_data=ds_val,
-            epochs=ep_propia,
-            class_weight=pesos_clase,
-            callbacks=cb_propia,
-            verbose=0 if callback_progreso else 1,
-        )
+    ep_propia = 28 if epocas_rapidas else 70
+    modelo = construir_cnn_propia(len(CLASES_ORDENADAS), img_size=img_size)
+    modelo.compile(
+        optimizer=keras.optimizers.Adam(learning_rate=1e-3),
+        loss=loss_fn,
+        metrics=["accuracy"],
+    )
+    cb_propia = [
+        keras.callbacks.EarlyStopping(monitor="val_loss", patience=14, restore_best_weights=True),
+        keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=5, min_lr=1e-5),
+        _CallbackProgreso(ep_propia, 0, "CNN Propia", callback_progreso),
+    ]
+    hist = modelo.fit(
+        ds_train,
+        validation_data=ds_val,
+        epochs=ep_propia,
+        class_weight=pesos_clase,
+        callbacks=cb_propia,
+        verbose=0 if callback_progreso else 1,
+    )
 
     tiempo_entrenamiento = time.perf_counter() - inicio
 
     if callback_progreso:
-        callback_progreso(0.96, f"Evaluando y exportando {tipo_modelo} a TFLite...")
+        callback_progreso(0.96, "Evaluando y exportando CNN Propia a TFLite...")
 
     y_test_oh = keras.utils.to_categorical(y_test, num_classes=len(CLASES_ORDENADAS))
     loss_test, acc_test = modelo.evaluate(x_test.astype(np.float32), y_test_oh, verbose=0)
@@ -493,29 +438,27 @@ def entrenar_y_exportar_modelo(
     gestor = GestorDatasetCatastrofes(dataset_dir)
     resumen = {
         "modelo": tipo_modelo,
+        "img_size": list(img_size),
         "test_accuracy": round(float(acc_test), 4),
         "test_loss": round(float(loss_test), 4),
+        "epocas_entrenadas": int(len(hist.history.get("loss", []))),
         "tiempo_entrenamiento_s": round(tiempo_entrenamiento, 2),
         "latencia_tflite_ms": round(latencia_ms, 2),
+        "parametros": int(modelo.count_params()),
+        "peso_tflite_mb": round(tflite_path.stat().st_size / (1024 * 1024), 2),
         "total_imagenes": int(len(x_all)),
         "firma_dataset": gestor.firma_dataset(),
         "actualizado_utc": datetime.now(timezone.utc).isoformat(),
     }
 
-    metricas_totales: Dict[str, object] = {}
-    if METRICAS_PATH.exists():
-        try:
-            metricas_totales = json.loads(METRICAS_PATH.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            metricas_totales = {}
-    modelos_dict = metricas_totales.get("modelos") if isinstance(metricas_totales.get("modelos"), dict) else {}
-    modelos_dict[tipo_modelo] = resumen
-    metricas_totales["modelos"] = modelos_dict
-    metricas_totales["clases"] = list(CLASES_ORDENADAS)
+    metricas_totales: Dict[str, object] = {
+        "clases": list(CLASES_ORDENADAS),
+        "modelos": {tipo_modelo: resumen},
+    }
     guardar_json_atomico(METRICAS_PATH, metricas_totales)
 
     if callback_progreso:
-        callback_progreso(1.0, f"{tipo_modelo} listo · Test {acc_test * 100:.1f}%")
+        callback_progreso(1.0, f"{tipo_modelo} lista · Test {acc_test * 100:.1f}%")
 
     return resumen
 
@@ -701,13 +644,13 @@ class SuavizadorTemporalEMA:
 class MotorCatastrofes:
     """Motor de inferencia optimizado (TFLite en 4 hilos con respaldo Keras)."""
 
-    def __init__(self, base_dir: Path = BASE_DIR, modelo_inicial: str = "MobileNetV2") -> None:
+    def __init__(self, base_dir: Path = BASE_DIR, modelo_inicial: str = "CNN Propia") -> None:
         self.base_dir = base_dir
         self.gestor = GestorDatasetCatastrofes(base_dir / "dataset")
         self.suavizador = SuavizadorTemporalEMA()
         self._lock = threading.RLock()
 
-        self.tipo_modelo = modelo_inicial if modelo_inicial in CONFIG_MODELOS else "MobileNetV2"
+        self.tipo_modelo = modelo_inicial if modelo_inicial in CONFIG_MODELOS else "CNN Propia"
         self._interpreter: Optional[tf.lite.Interpreter] = None
         self._in_index: int = 0
         self._out_index: int = 0

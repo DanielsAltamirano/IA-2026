@@ -20,6 +20,7 @@ from motor_facial import (
     ResumenEntrenamiento,
     UMBRAL_NITIDEZ,
     calcular_nitidez,
+    enumerar_camaras_windows,
 )
 
 # Paleta adaptativa (Modo Claro, Modo Oscuro) inspirada en Apple / Google Material 3
@@ -114,6 +115,10 @@ class AppReconocimientoFacial(ctk.CTk):
         self.camara_disponible = False
         self.modo_espejo = True
         self._cerrando = False
+        self._camaras: List[Tuple[int, str]] = []
+        self._camara_idx: int = 0
+        self._camara_nombre: str = ""
+        self._camara_etiqueta_a_idx: Dict[str, int] = {}
 
         self._ocupado_async = True
         self._capturando = False
@@ -141,7 +146,13 @@ class AppReconocimientoFacial(ctk.CTk):
         self._actualizar_pill_estado("⟳ Cargando CNN...")
 
         if abrir_camara_al_inicio:
-            self._iniciar_camara()
+            self._refrescar_lista_camaras(seleccionar_preferida=True)
+            self._iniciar_camara(self._camara_idx)
+        else:
+            self._camaras = [(0, "USB Camera")]
+            self._camara_etiqueta_a_idx = {"0 · USB Camera": 0}
+            self.opt_camara.configure(values=["0 · USB Camera", "↻ Detectar cámaras"])
+            self.opt_camara.set("0 · USB Camera")
 
         self.after(40, self._iniciar_carga_asincrona)
         self.protocol("WM_DELETE_WINDOW", self._al_cerrar)
@@ -345,7 +356,7 @@ class AppReconocimientoFacial(ctk.CTk):
         dock.grid(row=2, column=0, sticky="ew", padx=pad_in, pady=(0, pad_in))
         dock.grid_columnconfigure(2, weight=1)
 
-        btn_w = 122 if self.compacto else 134
+        btn_w = 120 if self.compacto else 132
         self.btn_pausa = ctk.CTkButton(
             dock,
             text="Pausar cámara",
@@ -354,9 +365,9 @@ class AppReconocimientoFacial(ctk.CTk):
             hover_color=PALETA["btn_sec_hover"],
             text_color=PALETA["texto"],
             corner_radius=11,
-            height=32,
+            height=30 if self.compacto else 32,
             width=btn_w,
-            font=(FUENTE_UI, 12, "bold"),
+            font=(FUENTE_UI, 11 if self.compacto else 12, "bold"),
         )
         self.btn_pausa.grid(row=0, column=0, padx=(0, 8))
 
@@ -368,9 +379,9 @@ class AppReconocimientoFacial(ctk.CTk):
             hover_color=PALETA["btn_sec_hover"],
             text_color=PALETA["texto"],
             corner_radius=11,
-            height=32,
-            width=102,
-            font=(FUENTE_UI, 12, "bold"),
+            height=30 if self.compacto else 32,
+            width=98,
+            font=(FUENTE_UI, 11 if self.compacto else 12, "bold"),
         )
         self.btn_espejo.grid(row=0, column=1)
 
@@ -382,6 +393,46 @@ class AppReconocimientoFacial(ctk.CTk):
             anchor="e",
         )
         self.lbl_resumen_dataset.grid(row=0, column=2, sticky="e")
+
+        fila_cam = ctk.CTkFrame(dock, fg_color="transparent")
+        fila_cam.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(7, 0))
+        fila_cam.grid_columnconfigure(1, weight=1)
+
+        ctk.CTkLabel(
+            fila_cam,
+            text="Cámara",
+            font=(FUENTE_UI, 11 if self.compacto else 12, "bold"),
+            text_color=PALETA["texto_sec"],
+        ).grid(row=0, column=0, sticky="w", padx=(0, 8))
+
+        self.opt_camara = ctk.CTkOptionMenu(
+            fila_cam,
+            values=["0 · USB Camera", "↻ Detectar cámaras"],
+            command=self._al_seleccionar_camara,
+            height=29 if self.compacto else 31,
+            corner_radius=10,
+            fg_color=PALETA["btn_sec"],
+            button_color=PALETA["acento"],
+            button_hover_color=PALETA["acento_hover"],
+            text_color=PALETA["texto"],
+            font=(FUENTE_UI, 11 if self.compacto else 12),
+            dynamic_resizing=False,
+        )
+        self.opt_camara.grid(row=0, column=1, sticky="ew", padx=(0, 8))
+
+        self.btn_cambiar_camara = ctk.CTkButton(
+            fila_cam,
+            text="↻ Cambiar",
+            command=self._cambiar_siguiente_camara,
+            fg_color=PALETA["acento"],
+            hover_color=PALETA["acento_hover"],
+            text_color="#FFFFFF",
+            corner_radius=10,
+            height=29 if self.compacto else 31,
+            width=96,
+            font=(FUENTE_UI, 11 if self.compacto else 12, "bold"),
+        )
+        self.btn_cambiar_camara.grid(row=0, column=2, sticky="e")
 
     def _construir_panel_lateral_tabulado(self, parent: ctk.CTkFrame) -> None:
         ancho_sidebar = 335 if self.compacto else 385
@@ -671,6 +722,8 @@ class AppReconocimientoFacial(ctk.CTk):
                     # Si solo hay 1 persona activa o falta archivo, cae a LBPH o entrena
                     activas = [p for p in personas if p.activo and p.total_fotos > 0]
                     modelo_fallback = "LBPH" if len(activas) == 1 else self.motor.tipo_modelo
+                    if len(activas) == 1 and self.motor.tipo_modelo == "CNN":
+                        self.motor._auto_fallback_lbph = True
                     self.motor.tipo_modelo = modelo_fallback
                     resumen = self.motor.entrenar(
                         callback_estado=lambda m: self._notificar_estado_async(m),
@@ -696,25 +749,114 @@ class AppReconocimientoFacial(ctk.CTk):
         threading.Thread(target=tarea, daemon=True).start()
 
     # ------------------------------------------------------------------
-    # Gestión de cámara y bucle de video fluido
+    # Gestión de cámaras (Laptop / Galaxy S26 Ultra) y bucle de video
     # ------------------------------------------------------------------
-    def _iniciar_camara(self) -> None:
-        self._liberar_camara()
-        cap = cv.VideoCapture(0, cv.CAP_DSHOW)
-        if not cap.isOpened():
-            cap.release()
-            cap = cv.VideoCapture(0)
+    @staticmethod
+    def _etiqueta_camara(idx: int, nombre: str) -> str:
+        corto = nombre if len(nombre) <= 34 else nombre[:31].rstrip() + "..."
+        return f"{idx} · {corto}"
 
-        if cap.isOpened():
-            cap.set(cv.CAP_PROP_FRAME_WIDTH, 1280)
-            cap.set(cv.CAP_PROP_FRAME_HEIGHT, 720)
-            self.cap = cap
+    def _refrescar_lista_camaras(self, seleccionar_preferida: bool = False) -> None:
+        camaras = enumerar_camaras_windows()
+        if not camaras:
+            camaras = [(0, "USB Camera")]
+        self._camaras = camaras
+
+        etiquetas: List[str] = []
+        mapa: Dict[str, int] = {}
+        for idx, nombre in camaras:
+            et = self._etiqueta_camara(idx, nombre)
+            etiquetas.append(et)
+            mapa[et] = idx
+
+        self._camara_etiqueta_a_idx = mapa
+        self.opt_camara.configure(values=etiquetas + ["↻ Detectar cámaras"])
+
+        if seleccionar_preferida:
+            pref = self.motor.gestor.obtener_camara_preferida().strip().casefold()
+            encontrado = None
+            if pref:
+                for idx, nombre in camaras:
+                    if nombre.casefold() == pref or pref in nombre.casefold():
+                        encontrado = (idx, nombre)
+                        break
+            if encontrado is not None:
+                self._camara_idx, self._camara_nombre = encontrado
+            else:
+                self._camara_idx, self._camara_nombre = camaras[0]
+        else:
+            actual = next((c for c in camaras if c[0] == self._camara_idx), camaras[0])
+            self._camara_idx, self._camara_nombre = actual
+
+        self.opt_camara.set(self._etiqueta_camara(self._camara_idx, self._camara_nombre))
+
+    def _al_seleccionar_camara(self, etiqueta: str) -> None:
+        if self._capturando:
+            self.opt_camara.set(self._etiqueta_camara(self._camara_idx, self._camara_nombre))
+            return
+        if "Detectar" in etiqueta:
+            self._refrescar_lista_camaras(seleccionar_preferida=False)
+            self._iniciar_camara(self._camara_idx)
+            return
+        idx = self._camara_etiqueta_a_idx.get(etiqueta, 0)
+        if idx != self._camara_idx or not self.camara_disponible:
+            self._iniciar_camara(idx)
+
+    def _cambiar_siguiente_camara(self) -> None:
+        if self._capturando:
+            return
+        self._refrescar_lista_camaras(seleccionar_preferida=False)
+        if len(self._camaras) <= 1:
+            self._iniciar_camara(self._camara_idx)
+            return
+        indices = [c[0] for c in self._camaras]
+        pos = indices.index(self._camara_idx) if self._camara_idx in indices else 0
+        siguiente_idx = indices[(pos + 1) % len(indices)]
+        self._iniciar_camara(siguiente_idx)
+
+    def _iniciar_camara(self, indice: Optional[int] = None) -> None:
+        self._liberar_camara()
+        if indice is not None:
+            self._camara_idx = int(indice)
+        if not self._camaras:
+            self._camaras = [(self._camara_idx, f"Cámara {self._camara_idx}")]
+
+        nombre = next((n for i, n in self._camaras if i == self._camara_idx), f"Cámara {self._camara_idx}")
+        self._camara_nombre = nombre
+        es_virtual = any(k in nombre.lower() for k in ("virtual", "s26", "galaxy", "phone"))
+
+        apis = [cv.CAP_MSMF, cv.CAP_DSHOW, cv.CAP_ANY] if os.name == "nt" else [cv.CAP_ANY]
+        cap_valido = None
+        for api in apis:
+            cap = cv.VideoCapture(self._camara_idx, api)
+            if not cap.isOpened():
+                cap.release()
+                continue
+            resoluciones = [(1920, 1080), (1280, 720)] if es_virtual else [(1280, 720)]
+            abrio_frame = False
+            for rw, rh in resoluciones:
+                cap.set(cv.CAP_PROP_FRAME_WIDTH, rw)
+                cap.set(cv.CAP_PROP_FRAME_HEIGHT, rh)
+                ok, frame_prueba = cap.read()
+                if ok and frame_prueba is not None:
+                    abrio_frame = True
+                    break
+            if abrio_frame:
+                cap_valido = cap
+                break
+            cap.release()
+
+        if cap_valido is not None:
+            self.cap = cap_valido
             self.camara_disponible = True
             self.camara_activa = True
             self.panel_sin_camara.grid_forget()
             self.btn_pausa.configure(text="Pausar cámara")
+            et = self._etiqueta_camara(self._camara_idx, self._camara_nombre)
+            if self._camara_nombre:
+                self.motor.gestor.guardar_camara_preferida(self._camara_nombre)
+            self.opt_camara.set(et)
         else:
-            cap.release()
             self.cap = None
             self.camara_disponible = False
             self.panel_sin_camara.grid(row=0, column=0)
@@ -746,13 +888,14 @@ class AppReconocimientoFacial(ctk.CTk):
         ctk.set_appearance_mode("dark" if valor == "Oscuro" else "light")
 
     def _escalar_para_render(self, frame_bgr) -> Tuple[object, float]:
-        """Limita el lienzo de dibujo a 960x540 máx para mantener fluidez en laptops."""
+        """Escala manteniendo proporción tanto en video horizontal como vertical (teléfono)."""
         h, w = frame_bgr.shape[:2]
-        if w <= 960 and h <= 540:
+        max_w, max_h = (540, 960) if h > w else (960, 540)
+        if w <= max_w and h <= max_h:
             return frame_bgr, 1.0
-        escala = min(960 / w, 540 / h)
-        nw = int(w * escala)
-        nh = int(h * escala)
+        escala = min(max_w / w, max_h / h)
+        nw = max(1, int(w * escala))
+        nh = max(1, int(h * escala))
         return cv.resize(frame_bgr, (nw, nh), interpolation=cv.INTER_AREA), escala
 
     def _bucle_video(self) -> None:
@@ -792,7 +935,7 @@ class AppReconocimientoFacial(ctk.CTk):
         if caras:
             x, y, w, h = caras[0]
             ahora = time.monotonic()
-            roi_gris = gris[y:y + h, x:x + w]
+            roi_gris = self.motor.extraer_rostro_alineado(gris, (x, y, w, h))
             nitidez = calcular_nitidez(roi_gris)
 
             if ahora - self._ultimo_guardado_ts >= 0.13 and self._captura_actual < self._captura_meta:
@@ -819,14 +962,16 @@ class AppReconocimientoFacial(ctk.CTk):
                 )
 
         progreso = self._captura_actual / max(self._captura_meta, 1)
-        if progreso < 0.25:
-            consejo = "Paso 1/4: Mira de frente a la cámara"
-        elif progreso < 0.50:
-            consejo = "Paso 2/4: Gira suavemente izquierda y derecha"
-        elif progreso < 0.75:
-            consejo = "Paso 3/4: Inclina un poco y varía la distancia"
+        if progreso < 0.20:
+            consejo = "Paso 1/5: Mira de frente a la cámara"
+        elif progreso < 0.40:
+            consejo = "Paso 2/5: Gira suavemente hacia la izquierda"
+        elif progreso < 0.60:
+            consejo = "Paso 3/5: Gira suavemente hacia la derecha"
+        elif progreso < 0.80:
+            consejo = "Paso 4/5: Inclina un poco y varía distancia"
         else:
-            consejo = "Paso 4/4: Cambia expresión (y lentes si usas)"
+            consejo = "Paso 5/5: Cambia expresión (y lentes/luz si usas)"
 
         if self._aviso_nitidez:
             consejo = self._aviso_nitidez
@@ -1024,8 +1169,8 @@ class AppReconocimientoFacial(ctk.CTk):
 
         if capturadas >= 10:
             self._lanzar_entrenamiento(
-                f"Entrenando {self.motor.tipo_modelo} con {nombre}...",
-                solo_modelo=self.motor.tipo_modelo,
+                f"Entrenando modelo con {nombre}...",
+                solo_modelo=None,
             )
         else:
             self._refrescar_lista_async()
@@ -1374,6 +1519,8 @@ class AppReconocimientoFacial(ctk.CTk):
         self.entry_nombre.configure(state=estado)
         self.seg_muestras.configure(state=estado)
         self.seg_modelo.configure(state="disabled" if self._ocupado_async else "normal")
+        self.opt_camara.configure(state="disabled" if self._capturando else "normal")
+        self.btn_cambiar_camara.configure(state="disabled" if self._capturando else "normal")
         for sw in self._switches_personas:
             sw.configure(state=estado)
         for btn in self._botones_eliminar:

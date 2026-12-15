@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -9,6 +11,7 @@ import tempfile
 import threading
 import time
 from collections import Counter, deque
+from ctypes import wintypes
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
@@ -18,10 +21,11 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 
 BASE_DIR = Path(__file__).resolve().parent
-TAMANO_ROSTRO_CNN = (64, 64)
+TAMANO_ROSTRO_CNN = (96, 96)
+TAMANO_CAPTURA = (160, 160)
 TAMANO_ROSTRO_CLASICO = (100, 100)
 UMBRAL_NITIDEZ = 35.0
-PREPROC_VERSION = "cnn_propia_v3"
+PREPROC_VERSION = "cnn_propia_v4"
 EXTENSIONES_IMAGEN = (".jpg", ".jpeg", ".png")
 
 # Nombres reservados en Windows que no pueden usarse como carpeta
@@ -36,10 +40,10 @@ CONFIG_MODELOS: Dict[str, Dict[str, object]] = {
         "archivo": "modelo_cnn_propia.keras",
         "meta": "modelo_cnn_meta.json",
         "es_probabilidad": True,
-        "umbral_default": 0.75,
-        "umbral_min": 0.50,
+        "umbral_default": 0.68,
+        "umbral_min": 0.45,
         "umbral_max": 0.95,
-        "descripcion": "CNN propia desde cero (Keras)",
+        "descripcion": "CNN propia desde cero 96×96 (Keras)",
     },
     "LBPH": {
         "archivo": "modeloLBPH.xml",
@@ -93,12 +97,99 @@ def _obtener_mascara_eliptica(tamano: Tuple[int, int]) -> np.ndarray:
         return _MASCARAS_CACHE[tamano]
     w, h = tamano
     mascara = np.zeros((h, w), dtype=np.float32)
-    cv.ellipse(mascara, (w // 2, h // 2), (int(w * 0.40), int(h * 0.46)), 0, 0, 360, 1.0, -1)
-    k = 11 if w <= 64 else 15
-    sigma = 3.5 if w <= 64 else 5.0
+    cv.ellipse(mascara, (w // 2, h // 2), (int(w * 0.41), int(h * 0.47)), 0, 0, 360, 1.0, -1)
+    k = 11 if w <= 64 else (13 if w <= 96 else 15)
+    sigma = 3.5 if w <= 64 else (4.2 if w <= 96 else 5.0)
     mascara = cv.GaussianBlur(mascara, (k, k), sigmaX=sigma, sigmaY=sigma)
     _MASCARAS_CACHE[tamano] = mascara
     return mascara
+
+
+def enumerar_camaras_windows() -> List[Tuple[int, str]]:
+    """Lista las cámaras activas en Windows usando Media Foundation (incluye cámara virtual del teléfono)."""
+    camaras: List[Tuple[int, str]] = []
+    if os.name == "nt":
+        try:
+            ole32 = ctypes.windll.ole32
+            mfplat = ctypes.windll.mfplat
+            mf = ctypes.windll.mf
+            ole32.CoInitializeEx(None, 2)
+            mfplat.MFStartup(0x00020070, 0)
+
+            class _GUID(ctypes.Structure):
+                _fields_ = [
+                    ("Data1", wintypes.DWORD),
+                    ("Data2", wintypes.WORD),
+                    ("Data3", wintypes.WORD),
+                    ("Data4", ctypes.c_ubyte * 8),
+                ]
+
+                @classmethod
+                def from_str(cls, texto: str) -> "_GUID":
+                    g = cls()
+                    ole32.IIDFromString(texto, ctypes.byref(g))
+                    return g
+
+            attr_src = _GUID.from_str("{c60ac5fe-252a-478f-a0ef-bc8fa5f7cad3}")
+            attr_vidcap = _GUID.from_str("{8ac3587a-4ae7-42d8-99e0-0a6013eef90f}")
+            attr_name = _GUID.from_str("{60d0e559-52f8-4fa2-bbce-acdb34a8ec01}")
+
+            attrs = ctypes.c_void_p()
+            if mfplat.MFCreateAttributes(ctypes.byref(attrs), 1) == 0 and attrs:
+                vtbl = ctypes.cast(
+                    ctypes.cast(attrs, ctypes.POINTER(ctypes.c_void_p))[0],
+                    ctypes.POINTER(ctypes.c_void_p),
+                )
+                set_guid = ctypes.WINFUNCTYPE(
+                    ctypes.c_long, ctypes.c_void_p, ctypes.POINTER(_GUID), ctypes.POINTER(_GUID)
+                )(vtbl[24])
+                set_guid(attrs, ctypes.byref(attr_src), ctypes.byref(attr_vidcap))
+
+                devs = ctypes.POINTER(ctypes.c_void_p)()
+                count = wintypes.UINT(0)
+                if mf.MFEnumDeviceSources(attrs, ctypes.byref(devs), ctypes.byref(count)) == 0:
+                    for i in range(count.value):
+                        ptr = devs[i]
+                        v = ctypes.cast(
+                            ctypes.cast(ptr, ctypes.POINTER(ctypes.c_void_p))[0],
+                            ctypes.POINTER(ctypes.c_void_p),
+                        )
+                        get_str = ctypes.WINFUNCTYPE(
+                            ctypes.c_long,
+                            ctypes.c_void_p,
+                            ctypes.POINTER(_GUID),
+                            ctypes.POINTER(ctypes.c_wchar_p),
+                            ctypes.POINTER(wintypes.UINT),
+                        )(v[13])
+                        nombre_ptr = ctypes.c_wchar_p()
+                        largo = wintypes.UINT(0)
+                        if get_str(ptr, ctypes.byref(attr_name), ctypes.byref(nombre_ptr), ctypes.byref(largo)) == 0:
+                            nombre = str(nombre_ptr.value or f"Cámara {i}").strip()
+                            camaras.append((i, nombre))
+                            ole32.CoTaskMemFree(nombre_ptr)
+                        else:
+                            camaras.append((i, f"Cámara {i}"))
+                        release_dev = ctypes.WINFUNCTYPE(wintypes.ULONG, ctypes.c_void_p)(v[2])
+                        release_dev(ptr)
+                    if devs:
+                        ole32.CoTaskMemFree(devs)
+
+                release_attrs = ctypes.WINFUNCTYPE(wintypes.ULONG, ctypes.c_void_p)(vtbl[2])
+                release_attrs(attrs)
+        except Exception:
+            camaras = []
+
+    if camaras:
+        return camaras
+
+    # Respaldo sondeando índices por MSMF cuando Media Foundation no devuelve nombres
+    api = cv.CAP_MSMF if os.name == "nt" else cv.CAP_ANY
+    for idx in range(4):
+        cap = cv.VideoCapture(idx, api)
+        if cap.isOpened():
+            camaras.append((idx, f"Cámara {idx}"))
+            cap.release()
+    return camaras
 
 
 def leer_gris_utf8(ruta: Path) -> Optional[np.ndarray]:
@@ -134,15 +225,18 @@ def calcular_nitidez(roi_gris: np.ndarray) -> float:
 def preprocesar_rostro(
     roi_gris: np.ndarray, tamano: Tuple[int, int] = TAMANO_ROSTRO_CLASICO
 ) -> np.ndarray:
-    """Normaliza iluminación (Retinex + CLAHE) y aplica máscara elíptica."""
+    """Normaliza iluminación (Retinex por percentiles + CLAHE) y aplica máscara elíptica."""
     if roi_gris.shape[:2] != (tamano[1], tamano[0]):
         roi_gris = cv.resize(roi_gris, tamano, interpolation=cv.INTER_CUBIC)
 
-    # División Gaussiana (Retinex simple) para atenuar sombras e iluminación desigual
-    sigma = 10.0 if tamano[0] <= 64 else 15.0
+    # División Gaussiana con recorte por percentiles para evitar que reflejos aplanen el rostro
+    sigma = 12.0 if tamano[0] <= 96 else 15.0
     img_f = roi_gris.astype(np.float32) + 1.0
     iluminacion = cv.GaussianBlur(img_f, (0, 0), sigmaX=sigma, sigmaY=sigma) + 1.0
     retinex = np.log(img_f) - np.log(iluminacion)
+    p_low, p_high = np.percentile(retinex, (2.0, 98.0))
+    if p_high - p_low > 1e-5:
+        retinex = np.clip(retinex, p_low, p_high)
     norm = cv.normalize(retinex, None, 0, 255, cv.NORM_MINMAX).astype(np.uint8)
 
     ecualizada = _CLAHE.apply(norm)
@@ -222,7 +316,12 @@ class GestorDataset:
         self._lock = threading.RLock()
 
     def _leer_config(self) -> Dict[str, object]:
-        base = {"desactivados": [], "preproc_version": "", "firmas_modelos": {}}
+        base = {
+            "desactivados": [],
+            "preproc_version": "",
+            "firmas_modelos": {},
+            "camara_preferida": "",
+        }
         if not self.config_path.exists():
             return base
         try:
@@ -238,6 +337,7 @@ class GestorDataset:
                 "firmas_modelos": {str(k): str(v) for k, v in firmas.items()}
                 if isinstance(firmas, dict)
                 else {},
+                "camara_preferida": str(data.get("camara_preferida", "")),
             }
         except (OSError, json.JSONDecodeError):
             return base
@@ -245,6 +345,16 @@ class GestorDataset:
     def _guardar_config(self, config: Dict[str, object]) -> None:
         with self.config_path.open("w", encoding="utf-8") as f:
             json.dump(config, f, ensure_ascii=False, indent=4)
+
+    def obtener_camara_preferida(self) -> str:
+        with self._lock:
+            return str(self._leer_config().get("camara_preferida", ""))
+
+    def guardar_camara_preferida(self, nombre: str) -> None:
+        with self._lock:
+            cfg = self._leer_config()
+            cfg["camara_preferida"] = str(nombre)
+            self._guardar_config(cfg)
 
     def obtener_preproc_version(self) -> str:
         with self._lock:
@@ -354,7 +464,7 @@ class GestorDataset:
         return max(max_idx, len(imgs)) + 1
 
     def guardar_rostro(self, nombre: str, roi_gris: np.ndarray) -> Path:
-        """Guarda un recorte facial de 100x100 en escala de grises dentro de dataset/<Nombre>/."""
+        """Guarda un recorte facial alineado de 160x160 en escala de grises dentro de dataset/<Nombre>/."""
         with self._lock:
             existente = self.existe_persona(nombre)
             nombre_carpeta = existente if existente else nombre
@@ -364,8 +474,8 @@ class GestorDataset:
             if roi_gris.ndim == 3:
                 roi_gris = cv.cvtColor(roi_gris, cv.COLOR_BGR2GRAY)
 
-            if roi_gris.shape[:2] != TAMANO_ROSTRO_CLASICO:
-                img_guardar = cv.resize(roi_gris, TAMANO_ROSTRO_CLASICO, interpolation=cv.INTER_CUBIC)
+            if roi_gris.shape[:2] != (TAMANO_CAPTURA[1], TAMANO_CAPTURA[0]):
+                img_guardar = cv.resize(roi_gris, TAMANO_CAPTURA, interpolation=cv.INTER_CUBIC)
             else:
                 img_guardar = roi_gris
 
@@ -512,10 +622,12 @@ class MotorReconocimiento:
         self.cnn_umbrales_emb: Dict[str, float] = {}
         self.cnn_media_global: Optional[np.ndarray] = None
         self.metricas_cnn: Dict[str, object] = {}
+        self._auto_fallback_lbph = False
 
         self.rastreador = RastreadorTemporal()
         self._ultimos_resultados: List[ResultadoRostro] = []
         self.face_cascade = self._cargar_haar()
+        self.eye_cascade = self._cargar_haar_ojos()
 
         if cargar_en_inicio:
             self.cargar_modelo_activo()
@@ -533,6 +645,24 @@ class MotorReconocimiento:
         raise FileNotFoundError(
             "No se encontró un clasificador Haar válido dentro de la carpeta 'data/'."
         )
+
+    def _cargar_haar_ojos(self) -> Optional[cv.CascadeClassifier]:
+        haar_cv = Path(cv.data.haarcascades) if hasattr(cv, "data") else None
+        candidatos = [
+            self.base_dir / "data" / "haarcascade_eye_tree_eyeglasses.xml",
+            self.base_dir / "data" / "haarcascade_eye.xml",
+        ]
+        if haar_cv is not None:
+            candidatos.extend([
+                haar_cv / "haarcascade_eye_tree_eyeglasses.xml",
+                haar_cv / "haarcascade_eye.xml",
+            ])
+        for ruta in candidatos:
+            if ruta.exists():
+                clf = cv.CascadeClassifier(str(ruta))
+                if not clf.empty():
+                    return clf
+        return None
 
     def _crear_reconocedor_clasico(self, tipo: str):
         if tipo == "LBPH":
@@ -583,26 +713,23 @@ class MotorReconocimiento:
         return self.gestor.obtener_firma_modelo(clave) != self.gestor.firma_dataset_activo()
 
     def _construir_cnn_propia(self, n_clases: int):
-        """Arquitectura convolucional propia basada en CNNriesgo.ipynb y adaptada a rostros 64x64."""
+        """CNN propia de 4 bloques (96x96) basada en CNNriesgo.ipynb con regularización L2."""
         _, keras = _importar_tf()
         layers = keras.layers
+        reg = keras.regularizers.l2(1e-4)
 
         entrada = keras.Input(shape=(TAMANO_ROSTRO_CNN[1], TAMANO_ROSTRO_CNN[0], 1), name="entrada_rostro")
-        x = layers.Conv2D(24, kernel_size=(3, 3), padding="same")(entrada)
-        x = layers.LeakyReLU(negative_slope=0.1)(x)
-        x = layers.MaxPooling2D((2, 2), padding="same")(x)
-
-        x = layers.Conv2D(48, kernel_size=(3, 3), padding="same")(x)
-        x = layers.LeakyReLU(negative_slope=0.1)(x)
-        x = layers.MaxPooling2D((2, 2), padding="same")(x)
-
-        x = layers.Conv2D(64, kernel_size=(3, 3), padding="same")(x)
-        x = layers.LeakyReLU(negative_slope=0.1)(x)
-        x = layers.MaxPooling2D((2, 2), padding="same")(x)
+        x = entrada
+        for filtros in (24, 48, 64, 96):
+            x = layers.Conv2D(
+                filtros, kernel_size=(3, 3), padding="same", kernel_regularizer=reg
+            )(x)
+            x = layers.LeakyReLU(negative_slope=0.1)(x)
+            x = layers.MaxPooling2D((2, 2), padding="same")(x)
 
         x = layers.Flatten()(x)
         x = layers.Dropout(0.35)(x)
-        emb = layers.Dense(128, activation="linear", name="embedding_facial")(x)
+        emb = layers.Dense(128, activation="linear", kernel_regularizer=reg, name="embedding_facial")(x)
         x = layers.LeakyReLU(negative_slope=0.1)(emb)
         x = layers.Dropout(0.35)(x)
         salida = layers.Dense(n_clases, activation="softmax", name="salida_softmax")(x)
@@ -718,6 +845,7 @@ class MotorReconocimiento:
 
         with self._lock:
             self.tipo_modelo = tipo
+            self._auto_fallback_lbph = False
 
         requiere = self.necesita_entrenar(tipo)
         if requiere:
@@ -742,8 +870,148 @@ class MotorReconocimiento:
         lista.sort(key=lambda r: r[2] * r[3], reverse=True)
         return lista
 
+    def extraer_rostro_alineado(
+        self, frame_gris: np.ndarray, caja: Tuple[int, int, int, int]
+    ) -> np.ndarray:
+        """Alinea la inclinación facial detectando ambos ojos con Haar antes de recortar."""
+        h_img, w_img = frame_gris.shape[:2]
+        x, y, w, h = caja
+        x1 = max(0, x)
+        y1 = max(0, y)
+        x2 = min(w_img, x + w)
+        y2 = min(h_img, y + h)
+        roi = frame_gris[y1:y2, x1:x2]
+        if roi.size == 0 or self.eye_cascade is None or (x2 - x1) < 52 or (y2 - y1) < 52:
+            return roi
+
+        rw = x2 - x1
+        rh = y2 - y1
+        sup = roi[: max(20, int(rh * 0.56)), :]
+        min_ojo = max(12, rw // 10)
+        ojos = self.eye_cascade.detectMultiScale(
+            sup,
+            scaleFactor=1.1,
+            minNeighbors=4,
+            minSize=(min_ojo, min_ojo),
+            maxSize=(int(rw * 0.45), int(rh * 0.40)),
+        )
+        if len(ojos) < 2:
+            return roi
+
+        # Elegir mejor candidato izquierdo y mejor candidato derecho por tamaño
+        izq = [o for o in ojos if (o[0] + o[2] * 0.5) < rw * 0.5]
+        der = [o for o in ojos if (o[0] + o[2] * 0.5) >= rw * 0.5]
+        if not izq or not der:
+            return roi
+
+        o_izq = max(izq, key=lambda o: o[2] * o[3])
+        o_der = max(der, key=lambda o: o[2] * o[3])
+        lx = o_izq[0] + o_izq[2] * 0.5
+        ly = o_izq[1] + o_izq[3] * 0.5
+        rx = o_der[0] + o_der[2] * 0.5
+        ry = o_der[1] + o_der[3] * 0.5
+
+        dx = rx - lx
+        dy = ry - ly
+        if dx < rw * 0.20 or dx > rw * 0.65 or abs(dy) > rh * 0.24:
+            return roi
+
+        angulo = math.degrees(math.atan2(dy, dx))
+        if abs(angulo) < 1.2 or abs(angulo) > 22.0:
+            return roi
+
+        margen = int(max(rw, rh) * 0.25)
+        px1 = max(0, x1 - margen)
+        py1 = max(0, y1 - margen)
+        px2 = min(w_img, x2 + margen)
+        py2 = min(h_img, y2 + margen)
+        parche = frame_gris[py1:py2, px1:px2]
+
+        centro = (float((x1 - px1) + (lx + rx) * 0.5), float((y1 - py1) + (ly + ry) * 0.5))
+        mat = cv.getRotationMatrix2D(centro, angulo, 1.0)
+        rotado = cv.warpAffine(parche, mat, (parche.shape[1], parche.shape[0]), borderMode=cv.BORDER_REFLECT_101)
+
+        cx_roi = int(round(x1 - px1))
+        cy_roi = int(round(y1 - py1))
+        recorte = rotado[max(0, cy_roi):min(rotado.shape[0], cy_roi + rh), max(0, cx_roi):min(rotado.shape[1], cx_roi + rw)]
+        return recorte if recorte.size > 0 else roi
+
+    def predecir_lote_cnn(
+        self, rostros_gris: List[np.ndarray]
+    ) -> List[Tuple[str, bool, float, int, float]]:
+        """Evalúa un lote de rostros con TTA espejo, embeddings centrados y margen Top1-Top2."""
+        if not rostros_gris:
+            return []
+
+        with self._lock:
+            umbral = self.umbrales["CNN"]
+            cnn_dual = self.cnn_dual
+            cnn_labels = dict(self.cnn_labels)
+            cnn_centroides = dict(self.cnn_centroides)
+            cnn_umbrales_emb = dict(self.cnn_umbrales_emb)
+            cnn_media_global = self.cnn_media_global
+
+        if cnn_dual is None or not cnn_labels:
+            return [("Desconocido", False, 0.0, 0, 0.0) for _ in rostros_gris]
+
+        tf, _ = _importar_tf()
+        pares: List[np.ndarray] = []
+        for rostro in rostros_gris:
+            proc = preprocesar_rostro(rostro, TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
+            pares.append(proc)
+            pares.append(cv.flip(proc, 1))
+
+        lote = np.stack(pares, axis=0)[..., np.newaxis]
+        probs_t, embs_t = cnn_dual(tf.constant(lote), training=False)
+        probs_np = probs_t.numpy()
+        embs_np = embs_t.numpy()
+
+        salida: List[Tuple[str, bool, float, int, float]] = []
+        n_conocidas = len(cnn_labels)
+        max_prob_unk = max(0.02, 0.14 * (1.0 - umbral))
+        for idx in range(len(rostros_gris)):
+            i0 = idx * 2
+            probs = 0.5 * (probs_np[i0] + probs_np[i0 + 1])
+
+            clase_id = int(np.argmax(probs))
+            prob_max = float(probs[clase_id])
+            prob_unk = float(probs[-1]) if len(probs) > n_conocidas else 0.0
+            nombre_cand = cnn_labels.get(clase_id, "Desconocido")
+
+            probs_conocidas = probs[:n_conocidas]
+            if len(probs_conocidas) >= 2:
+                ordenadas = np.sort(probs_conocidas)
+                margen = float(ordenadas[-1] - ordenadas[-2])
+            else:
+                margen = 1.0
+
+            centroide = cnn_centroides.get(nombre_cand)
+            umbral_emb = cnn_umbrales_emb.get(nombre_cand, 0.34)
+            if centroide is not None:
+                v0 = embs_np[i0] - cnn_media_global if cnn_media_global is not None else embs_np[i0]
+                v1 = embs_np[i0 + 1] - cnn_media_global if cnn_media_global is not None else embs_np[i0 + 1]
+                sim_0 = float(np.dot(normalizar_l2(v0), centroide))
+                sim_1 = float(np.dot(normalizar_l2(v1), centroide))
+                sim_emb = max(sim_0, sim_1)
+            else:
+                sim_emb = 0.0
+
+            reconocido = (
+                nombre_cand != "Desconocido"
+                and prob_max >= umbral
+                and prob_unk < max_prob_unk
+                and sim_emb >= umbral_emb
+                and margen >= 0.15
+            )
+            nombre_final = nombre_cand if reconocido else "Desconocido"
+            pasa_extra = (sim_emb >= umbral_emb) and (prob_unk < max_prob_unk) and (margen >= 0.15)
+            puntaje_mostrar = prob_max if pasa_extra else min(prob_max, umbral * 0.6)
+            conf = calcular_confianza_pct(puntaje_mostrar, umbral, reconocido, es_probabilidad=True)
+            salida.append((nombre_final, reconocido, prob_max, conf, sim_emb))
+        return salida
+
     def analizar_frame(self, frame_bgr: np.ndarray) -> List[ResultadoRostro]:
-        """Detecta y clasifica todos los rostros visibles sin bloquear el hilo de interfaz."""
+        """Detecta, alinea ojos y clasifica todos los rostros visibles sin bloquear la interfaz."""
         frame_gris = cv.cvtColor(frame_bgr, cv.COLOR_BGR2GRAY) if frame_bgr.ndim == 3 else frame_bgr
         caras = self.detectar_rostros(frame_gris)
         if not caras:
@@ -756,11 +1024,6 @@ class MotorReconocimiento:
         try:
             tipo = self.tipo_modelo
             umbral = self.umbrales[tipo]
-            cnn_dual = self.cnn_dual
-            cnn_labels = dict(self.cnn_labels)
-            cnn_centroides = dict(self.cnn_centroides)
-            cnn_umbrales_emb = dict(self.cnn_umbrales_emb)
-            cnn_media_global = self.cnn_media_global
             rec_clasico = self.reconocedor_clasico
             labels_clasico = dict(self.labels)
         finally:
@@ -769,54 +1032,19 @@ class MotorReconocimiento:
         resultados_crudos: List[ResultadoRostro] = []
 
         if tipo == "CNN":
-            if cnn_dual is None or not cnn_labels:
-                for (x, y, w, h) in caras:
-                    resultados_crudos.append(ResultadoRostro(x, y, w, h, "Desconocido", False, 0.0, 0))
-            else:
-                tf, _ = _importar_tf()
-                lote = np.stack(
-                    [
-                        preprocesar_rostro(frame_gris[y:y + h, x:x + w], TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
-                        for (x, y, w, h) in caras
-                    ],
-                    axis=0,
-                )[..., np.newaxis]
-
-                probs_t, embs_t = cnn_dual(tf.constant(lote), training=False)
-                probs_np = probs_t.numpy()
-                embs_np = embs_t.numpy()
-
-                for idx, (x, y, w, h) in enumerate(caras):
-                    probs = probs_np[idx]
-                    clase_id = int(np.argmax(probs))
-                    prob_max = float(probs[clase_id])
-                    nombre_cand = cnn_labels.get(clase_id, "Desconocido")
-
-                    vec_emb = embs_np[idx] - cnn_media_global if cnn_media_global is not None else embs_np[idx]
-                    emb = normalizar_l2(vec_emb)
-                    centroide = cnn_centroides.get(nombre_cand)
-                    umbral_emb = cnn_umbrales_emb.get(nombre_cand, 0.45)
-                    sim_emb = float(np.dot(emb, centroide)) if centroide is not None else 0.0
-
-                    # Rechazo dual: exige probabilidad Softmax alta Y similitud en la capa Dense(128)
-                    reconocido = (
-                        nombre_cand != "Desconocido"
-                        and prob_max >= umbral
-                        and sim_emb >= umbral_emb
-                    )
-                    nombre_final = nombre_cand if reconocido else "Desconocido"
-                    puntaje_mostrar = prob_max if sim_emb >= umbral_emb else min(prob_max, umbral * 0.6)
-                    conf = calcular_confianza_pct(puntaje_mostrar, umbral, reconocido, es_probabilidad=True)
-                    resultados_crudos.append(
-                        ResultadoRostro(x, y, w, h, nombre_final, reconocido, prob_max, conf)
-                    )
+            recortes = [self.extraer_rostro_alineado(frame_gris, c) for c in caras]
+            preds = self.predecir_lote_cnn(recortes)
+            for (x, y, w, h), (nombre_final, reconocido, prob_max, conf, _sim) in zip(caras, preds):
+                resultados_crudos.append(
+                    ResultadoRostro(x, y, w, h, nombre_final, reconocido, prob_max, conf)
+                )
         else:
             for (x, y, w, h) in caras:
                 if rec_clasico is None or not labels_clasico:
                     resultados_crudos.append(ResultadoRostro(x, y, w, h, "Desconocido", False, 9999.0, 0))
                     continue
 
-                roi = frame_gris[y:y + h, x:x + w]
+                roi = self.extraer_rostro_alineado(frame_gris, (x, y, w, h))
                 rostro_proc = preprocesar_rostro(roi, TAMANO_ROSTRO_CLASICO)
                 try:
                     label_id, distancia = rec_clasico.predict(rostro_proc)
@@ -865,15 +1093,17 @@ class MotorReconocimiento:
                     neg_img = a * im1 + (1.0 - a) * im2
                 elif r < 0.68:
                     neg_img = im1.copy()
-                    corte = int(rng.integers(20, 32))
+                    corte = int(rng.integers(int(h * 0.30), int(h * 0.50)))
                     neg_img[:corte, :] = im2[:corte, :]
                 elif r < 0.86:
                     neg_img = im1.copy()
-                    corte = int(rng.integers(24, 40))
+                    corte = int(rng.integers(int(w * 0.38), int(w * 0.62)))
                     neg_img[:, corte:] = im2[:, corte:]
                 else:
                     neg_img = im1.copy()
-                    neg_img[14:36, 12:52] = im2[14:36, 12:52]
+                    neg_img[int(h * 0.22):int(h * 0.56), int(w * 0.18):int(w * 0.82)] = im2[
+                        int(h * 0.22):int(h * 0.56), int(w * 0.18):int(w * 0.82)
+                    ]
             salida.append(neg_img.astype(np.float32))
 
         return salida
@@ -881,7 +1111,7 @@ class MotorReconocimiento:
     def _aumentar_datos_entrenamiento(
         self, imgs_crudas: List[np.ndarray], y_ids: np.ndarray, n_clases: int, seed: int = 42
     ) -> Tuple[np.ndarray, np.ndarray]:
-        """Genera variaciones (luz, giro, barba/lentes) y clase auxiliar Desconocido para OOD."""
+        """Genera variaciones realistas (escala, ángulo, luz lateral, barba/lentes) y negativos OOD."""
         rng = np.random.default_rng(seed)
         w, h = TAMANO_ROSTRO_CNN
         x_aug: List[np.ndarray] = []
@@ -901,35 +1131,59 @@ class MotorReconocimiento:
                 if rng.random() < 0.5:
                     var = cv.flip(var, 1)
 
-                angulo = float(rng.uniform(-10.0, 10.0))
-                dx = float(rng.uniform(-3.0, 3.0))
-                dy = float(rng.uniform(-3.0, 3.0))
-                mat = cv.getRotationMatrix2D((w * 0.5, h * 0.5), angulo, 1.0)
+                if intento == 0:
+                    angulo = float(rng.uniform(-18.0, 18.0))
+                    escala = float(rng.uniform(0.88, 1.12))
+                    dx = float(rng.uniform(-w * 0.05, w * 0.05))
+                    dy = float(rng.uniform(-h * 0.05, h * 0.05))
+                else:
+                    angulo = float(rng.uniform(-12.0, 12.0))
+                    escala = float(rng.uniform(0.90, 1.10))
+                    dx = float(rng.uniform(-w * 0.04, w * 0.04))
+                    dy = float(rng.uniform(-h * 0.04, h * 0.04))
+
+                mat = cv.getRotationMatrix2D((w * 0.5, h * 0.5), angulo, escala)
                 mat[0, 2] += dx
                 mat[1, 2] += dy
                 var = cv.warpAffine(var, mat, (w, h), borderMode=cv.BORDER_REFLECT_101)
 
-                # Variación de brillo/contraste antes de Retinex para simular distinta iluminación
-                alpha = float(rng.uniform(0.75, 1.30))
-                beta = float(rng.uniform(-24.0, 24.0))
-                var = np.clip(var.astype(np.float32) * alpha + beta, 0, 255).astype(np.uint8)
+                var_f = var.astype(np.float32)
+                if intento == 0:
+                    alpha = float(rng.uniform(0.80, 1.22))
+                    beta = float(rng.uniform(-18.0, 18.0))
+                    var = np.clip(var_f * alpha + beta, 0, 255).astype(np.uint8)
+                else:
+                    # Simulación de luz lateral direccional, blur leve y accesorios
+                    if rng.random() < 0.55:
+                        g_a = float(rng.uniform(0.45, 0.90))
+                        g_b = float(rng.uniform(1.05, 1.38))
+                        ramp = np.linspace(g_a, g_b, w, dtype=np.float32)[None, :]
+                        if rng.random() < 0.5:
+                            ramp = ramp[:, ::-1]
+                        var_f = var_f * ramp
 
-                # En la segunda variación simulamos con frecuencia barba o lentes (cutout parcial)
-                if intento == 1 and rng.random() < 0.70:
+                    alpha = float(rng.uniform(0.72, 1.32))
+                    beta = float(rng.uniform(-24.0, 24.0))
+                    var = np.clip(var_f * alpha + beta, 0, 255).astype(np.uint8)
+
+                    if rng.random() < 0.18:
+                        var = cv.GaussianBlur(var, (3, 3), 0)
+
                     if rng.random() < 0.70:
-                        y_ini = int(h * rng.uniform(0.66, 0.78))
-                        var[y_ini:, :] = int(rng.uniform(15, 45))
-                    else:
-                        y1 = int(h * 0.30)
-                        y2 = int(h * 0.43)
-                        var[y1:y2, int(w * 0.15):int(w * 0.85)] = int(rng.uniform(20, 50))
+                        if rng.random() < 0.68:
+                            y_ini = int(h * rng.uniform(0.66, 0.78))
+                            var[y_ini:, :] = int(rng.uniform(15, 45))
+                        else:
+                            y1 = int(h * 0.28)
+                            y2 = int(h * 0.44)
+                            var[y1:y2, int(w * 0.14):int(w * 0.86)] = int(rng.uniform(20, 50))
 
                 proc_var = preprocesar_rostro(var, TAMANO_ROSTRO_CNN).astype(np.float32) / 255.0
                 x_aug.append(proc_var)
                 y_aug.append(lbl)
 
         negs = self._generar_negativos_sinteticos(
-            bases_por_clase, max(160, int(len(imgs_crudas) * 1.1)), seed=seed + 35
+            bases_por_clase, max(160, int(len(imgs_crudas) * 1.05)), seed=seed + 35
         )
         x_aug.extend(negs)
         y_aug.extend([n_clases] * len(negs))
@@ -1072,7 +1326,7 @@ class MotorReconocimiento:
                 [float(np.dot(normalizar_l2(e - media_global), cent_dir)) for e in mat_c],
                 dtype=np.float32,
             )
-            umbral_c = float(np.clip(np.percentile(sims, 5) - 0.24, 0.42, 0.68))
+            umbral_c = float(np.clip(np.percentile(sims, 5) - 0.35, 0.34, 0.52))
             centroides[nombre] = [float(v) for v in cent_dir.tolist()]
             centroides_np[nombre] = cent_dir
             umbrales_emb[nombre] = umbral_c
@@ -1171,7 +1425,14 @@ class MotorReconocimiento:
                 tiempo_seg=round(time.perf_counter() - inicio, 2),
             )
 
-        if modelo_obj in ("CNN", "Fisherfaces") and len(activas) < 2:
+        if len(activas) >= 2 and self._auto_fallback_lbph and (solo_modelo is None or solo_modelo == "LBPH"):
+            modelo_obj = "CNN"
+            with self._lock:
+                self.tipo_modelo = "CNN"
+                self._auto_fallback_lbph = False
+        elif modelo_obj in ("CNN", "Fisherfaces") and len(activas) < 2:
+            if modelo_obj == "CNN":
+                self._auto_fallback_lbph = True
             modelo_obj = "LBPH"
             with self._lock:
                 self.tipo_modelo = "LBPH"
